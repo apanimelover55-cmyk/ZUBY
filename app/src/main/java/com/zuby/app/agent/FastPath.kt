@@ -12,7 +12,7 @@ object FastPath {
     }
 
     private val openers = listOf("open", "launch", "start")
-    private val fillers = setOf("please", "hey", "ok", "okay", "now", "just", "bro", "spacejump", "can", "could", "you", "the", "app")
+    private val fillers = setOf("please", "hey", "ok", "okay", "now", "just", "bro", "zuby", "can", "could", "you", "the", "app")
     /** "Search for X in this app" names no app: the model works out what is meant. */
     private val notAnApp = setOf("this", "that", "here", "it", "my", "phone", "the", "screen", "page", "there", "chat")
 

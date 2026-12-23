@@ -4,7 +4,7 @@ enum class QuickCommand {
     STOP, HOME, BACK, SCROLL_DOWN, SCROLL_UP, CLOSE_ALL, CLOSE_APP, WAIT, RESUME, NO, QUIET, TALK;
 
     companion object {
-        private val fillers = setOf("please", "hey", "ok", "okay", "now", "just", "um", "uh", "spacejump", "bro")
+        private val fillers = setOf("please", "hey", "ok", "okay", "now", "just", "um", "uh", "zuby", "bro")
         private val phrases = mapOf(
             STOP to setOf("stop", "stop it", "cancel", "cancel that", "never mind", "nevermind", "abort", "enough"),
             HOME to setOf("home", "go home", "home screen", "go to home", "go to the home screen"),

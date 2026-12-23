@@ -32,7 +32,7 @@ import com.zuby.app.R
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
 import com.zuby.app.service.SessionBus
-import com.zuby.app.service.SpaceJumpService
+import com.zuby.app.service.ZubyService
 import com.zuby.app.phone.PaymentApps
 import com.zuby.app.phone.PaymentPolicy
 
@@ -55,7 +55,7 @@ class SettingsActivity : AppCompatActivity() {
         modelRows = findViewById(R.id.model_rows)
         helpRows = findViewById(R.id.help_rows)
         findViewById<ImageButton>(R.id.back).setOnClickListener { finish() }
-        findViewById<TextView>(R.id.version).text = "SpaceJump ${BuildConfig.VERSION_NAME}"
+        findViewById<TextView>(R.id.version).text = "ZUBY ${BuildConfig.VERSION_NAME}"
     }
 
     override fun onResume() {
@@ -73,7 +73,7 @@ class SettingsActivity : AppCompatActivity() {
             .filter { it.first != packageName && !automatic.protects(it.first) }
             .sortedBy { it.second.lowercase() }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Turn off SpaceJump access when I open…")
+            .setTitle("Turn off ZUBY access when I open…")
             .setMultiChoiceItems(apps.map { it.second }.toTypedArray(),
                 BooleanArray(apps.size) { apps[it].first in selected }) { _, i, checked ->
                 if (checked) selected.add(apps[i].first) else selected.remove(apps[i].first)
@@ -81,7 +81,7 @@ class SettingsActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .setPositiveButton(if (SessionBus.running.value) "Save and stop session" else "Save") { _, _ ->
                 PaymentApps.save(this, selected)
-                SpaceJumpService.instance?.reloadPaymentApps()
+                ZubyService.instance?.reloadPaymentApps()
             }.show()
     }
 
@@ -109,7 +109,7 @@ class SettingsActivity : AppCompatActivity() {
         helpRows.removeAllViews()
         helpRows.addView(row("Session log", "For bug reports") { showLog() })
         helpRows.addView(row("Report a problem", "GitHub") {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ManiraM-1/spacejump/issues/new/choose")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/apanimelover55-cmyk/ZUBY/issues/new/choose")))
         })
     }
 
@@ -264,7 +264,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle("Session log")
             .setView(ScrollView(this).apply { addView(view) })
             .setPositiveButton("Copy") { _, _ ->
-                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("SpaceJump log", text))
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("ZUBY log", text))
                 toast("Copied")
             }
             .setNegativeButton("Close", null)

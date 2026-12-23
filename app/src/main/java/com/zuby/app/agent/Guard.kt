@@ -92,15 +92,15 @@ object Guard {
         }
     }
 
-    /** Moves SpaceJump never makes: changing itself, or turning off its own Accessibility access. */
+    /** Moves ZUBY never makes: changing itself, or turning off its own Accessibility access. */
     fun forbidden(move: Move, screen: Screen, selfPkg: String): String? {
         val touches = move is Move.Tap || move is Move.TapAt || move is Move.Type
         if (!touches) return null
         val target = screen.targetOf(move)
-        if (screen.pkg == selfPkg || target?.pkg == selfPkg) return "SpaceJump doesn't change its own settings"
+        if (screen.pkg == selfPkg || target?.pkg == selfPkg) return "ZUBY doesn't change its own settings"
         if (screen.pkg.contains("settings") || target?.pkg?.contains("settings") == true) {
-            if (target != null && target.name.lowercase().filter { it.isLetter() }.contains("spacejump")) {
-                return "SpaceJump doesn't change its own Accessibility access"
+            if (target != null && target.name.lowercase().filter { it.isLetter() }.contains("zuby")) {
+                return "ZUBY doesn't change its own Accessibility access"
             }
         }
         return null

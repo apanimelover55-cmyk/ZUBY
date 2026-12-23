@@ -1,0 +1,222 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.zuby.app"
+4    android:versionCode="100"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="30"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:4:5-67
+11-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:5:5-79
+12-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+13-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:6:5-71
+13-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:6:22-68
+14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+14-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:7:5-77
+14-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:7:22-74
+15    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+15-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:8:5-88
+15-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:8:22-85
+16    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+16-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:9:5-77
+16-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:9:22-74
+17
+18    <queries>
+18-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:11:5-27:15
+19        <intent>
+19-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:12:9-15:18
+20            <action android:name="android.intent.action.VIEW" />
+20-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:13:13-65
+20-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:13:21-62
+21
+22            <data
+22-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:14:13-61
+23                android:host="pay"
+23-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:14:40-58
+24                android:scheme="upi" />
+24-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:14:19-39
+25        </intent>
+26        <intent>
+26-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:16:9-19:18
+27            <action android:name="android.intent.action.MAIN" />
+27-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:13-65
+27-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:21-62
+28
+29            <category android:name="android.intent.category.LAUNCHER" />
+29-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:18:13-73
+29-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:18:23-70
+30        </intent>
+31        <intent>
+31-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:20:9-23:18
+32            <action android:name="android.intent.action.MAIN" />
+32-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:13-65
+32-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:21-62
+33
+34            <category android:name="android.intent.category.HOME" />
+34-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:22:13-69
+34-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:22:23-66
+35        </intent>
+36        <intent>
+36-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:24:9-26:18
+37            <action android:name="android.speech.RecognitionService" />
+37-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:25:13-72
+37-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:25:21-69
+38        </intent>
+39    </queries>
+40
+41    <permission
+41-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+42        android:name="com.zuby.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+42-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+43        android:protectionLevel="signature" />
+43-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+44
+45    <uses-permission android:name="com.zuby.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+45-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+45-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+46
+47    <application
+47-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:29:5-64:19
+48        android:allowBackup="false"
+48-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:30:9-36
+49        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+49-->[androidx.core:core:1.15.0] /home/ht/.gradle/caches/8.11.1/transforms/21db0778de166bcbbc4981f0ea6f007f/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+50        android:debuggable="true"
+51        android:extractNativeLibs="false"
+52        android:icon="@mipmap/ic_launcher"
+52-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:31:9-43
+53        android:label="@string/app_name"
+53-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:33:9-41
+54        android:roundIcon="@mipmap/ic_launcher_round"
+54-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:32:9-54
+55        android:supportsRtl="true"
+55-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:34:9-35
+56        android:theme="@style/Theme.ZUBY" >
+56-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:35:9-42
+57        <activity
+57-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:37:9-45:20
+58            android:name="com.zuby.app.ui.MainActivity"
+58-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:38:13-44
+59            android:exported="true"
+59-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:39:13-36
+60            android:launchMode="singleTask" >
+60-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:40:13-44
+61            <intent-filter>
+61-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:41:13-44:29
+62                <action android:name="android.intent.action.MAIN" />
+62-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:13-65
+62-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:17:21-62
+63
+64                <category android:name="android.intent.category.LAUNCHER" />
+64-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:18:13-73
+64-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:18:23-70
+65            </intent-filter>
+66        </activity>
+67        <activity
+67-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:47:9-49:40
+68            android:name="com.zuby.app.ui.SettingsActivity"
+68-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:48:13-48
+69            android:exported="false" />
+69-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:49:13-37
+70
+71        <service
+71-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:51:9-63:19
+72            android:name="com.zuby.app.service.ZubyService"
+72-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:52:13-48
+73            android:exported="true"
+73-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:53:13-36
+74            android:foregroundServiceType="microphone"
+74-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:54:13-55
+75            android:label="@string/app_name"
+75-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:55:13-45
+76            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+76-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:56:13-79
+77            <intent-filter>
+77-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:57:13-59:29
+78                <action android:name="android.accessibilityservice.AccessibilityService" />
+78-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:58:17-92
+78-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:58:25-89
+79            </intent-filter>
+80
+81            <meta-data
+81-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:60:13-62:72
+82                android:name="android.accessibilityservice"
+82-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:61:17-60
+83                android:resource="@xml/accessibility_service_config" />
+83-->/home/ht/ZUBY/app/src/main/AndroidManifest.xml:62:17-69
+84        </service>
+85
+86        <provider
+86-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+87            android:name="androidx.startup.InitializationProvider"
+87-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+88            android:authorities="com.zuby.app.androidx-startup"
+88-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+89            android:exported="false" >
+89-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+90            <meta-data
+90-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+91                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+91-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+92                android:value="androidx.startup" />
+92-->[androidx.emoji2:emoji2:1.3.0] /home/ht/.gradle/caches/8.11.1/transforms/6d8bc302aeb654f3acf235860b2b4666/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+93            <meta-data
+93-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/ht/.gradle/caches/8.11.1/transforms/03d2d127a3867e3b8734821d05495128/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+94                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+94-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/ht/.gradle/caches/8.11.1/transforms/03d2d127a3867e3b8734821d05495128/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+95                android:value="androidx.startup" />
+95-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/ht/.gradle/caches/8.11.1/transforms/03d2d127a3867e3b8734821d05495128/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+96            <meta-data
+96-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+97                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+97-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+98                android:value="androidx.startup" />
+98-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+99        </provider>
+100
+101        <receiver
+101-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+102            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+102-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+103            android:directBootAware="false"
+103-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+104            android:enabled="true"
+104-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+105            android:exported="true"
+105-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+106            android:permission="android.permission.DUMP" >
+106-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+107            <intent-filter>
+107-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+108                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+108-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+108-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+109            </intent-filter>
+110            <intent-filter>
+110-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+111                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+111-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+111-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+112            </intent-filter>
+113            <intent-filter>
+113-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+114                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+114-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+114-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+115            </intent-filter>
+116            <intent-filter>
+116-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+117                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+117-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+117-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/ht/.gradle/caches/8.11.1/transforms/7c60dfdf6ec1046244923a00e27af3ef/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+118            </intent-filter>
+119        </receiver>
+120    </application>
+121
+122</manifest>

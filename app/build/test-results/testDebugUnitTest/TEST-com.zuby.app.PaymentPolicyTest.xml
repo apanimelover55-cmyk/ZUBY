@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zuby.app.PaymentPolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:57:16" hostname="archlinux" time="0.013">
+  <properties/>
+  <testcase name="teluguCheckoutAndMixedPinLabelsStopAutomation" classname="com.zuby.app.PaymentPolicyTest" time="0.004"/>
+  <testcase name="unrelatedLauncherTap" classname="com.zuby.app.PaymentPolicyTest" time="0.001"/>
+  <testcase name="teluguPaymentTargetsLeaveUnrelatedLauncherIconsAlone" classname="com.zuby.app.PaymentPolicyTest" time="0.003"/>
+  <testcase name="unknownWindows" classname="com.zuby.app.PaymentPolicyTest" time="0.0"/>
+  <testcase name="additionalFinanceApp" classname="com.zuby.app.PaymentPolicyTest" time="0.001"/>
+  <testcase name="protectedApps" classname="com.zuby.app.PaymentPolicyTest" time="0.0"/>
+  <testcase name="merchantCheckout" classname="com.zuby.app.PaymentPolicyTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-SpaceJump is open to everyone who wants to use it or help build it. To keep it that way, everyone
+ZUBY is open to everyone who wants to use it or help build it. To keep it that way, everyone
 taking part in issues, discussions, pull requests and other project spaces agrees to the
 following.
 

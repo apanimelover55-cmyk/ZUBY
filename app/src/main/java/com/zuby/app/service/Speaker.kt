@@ -11,9 +11,9 @@ import com.zuby.app.agent.Telugu
 import java.util.Locale
 
 /**
- * Says SpaceJump's answers and short progress notes out loud with the phone's own text to speech.
+ * Says ZUBY's answers and short progress notes out loud with the phone's own text to speech.
  * While it speaks, [onSpeaking] tells the listener to ignore what the microphone hears, so
- * SpaceJump doesn't take its own voice for the user's.
+ * ZUBY doesn't take its own voice for the user's.
  */
 class Speaker(
     context: Context,

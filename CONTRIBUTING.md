@@ -1,4 +1,4 @@
-# Contributing to SpaceJump
+# Contributing to ZUBY
 
 Thanks for wanting to help. Bug reports, ideas, fixes and new features are all welcome.
 
@@ -8,7 +8,7 @@ Thanks for wanting to help. Bug reports, ideas, fixes and new features are all w
   Android version, the model you used and the **Session log** from the app. Most bugs can't
   be fixed without it.
 - **Suggest a feature:** open an issue with the **Feature request** form.
-- **Ask a question:** use [Discussions](https://github.com/ManiraM-1/spacejump/discussions)
+- **Ask a question:** use [Discussions](https://github.com/apanimelover55-cmyk/ZUBY/discussions)
   instead of an issue.
 - **Send a fix or feature:** open a pull request, as described below.
 
@@ -18,7 +18,7 @@ Thanks for wanting to help. Bug reports, ideas, fixes and new features are all w
 2. Fork this repository and clone your fork.
 3. Open the folder in Android Studio and let Gradle sync.
 4. Connect an Android 11+ phone with **USB debugging** on, and press **Run**.
-5. On the phone, turn on SpaceJump in Accessibility settings and save an
+5. On the phone, turn on ZUBY in Accessibility settings and save an
    [OpenRouter](https://openrouter.ai/keys) key in the app.
 
 Run the unit tests with:
@@ -38,7 +38,7 @@ Run the unit tests with:
 | `service/` | The Accessibility service that runs a session |
 | `ui/` | The main screen and the status pill |
 
-All of it is under `app/src/main/java/com/spacejump/app/`.
+All of it is under `app/src/main/java/com/zuby/app/`.
 
 ## Testing voice changes
 

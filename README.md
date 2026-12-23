@@ -1,22 +1,22 @@
 <p align="center">
-  <img src="docs/icon.png" alt="SpaceJump logo" width="160">
+  <img src="docs/icon.png" alt="ZUBY logo" width="160">
 </p>
 
-<h1 align="center">SpaceJump</h1>
+<h1 align="center">ZUBY</h1>
 
 <p align="center"><b>Talk to your Android phone. It taps, types and scrolls for you.</b></p>
 
 <p align="center">
-  <a href="https://github.com/ManiraM-1/spacejump/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/download-latest%20APK-9BEA2E?style=for-the-badge&logo=android&logoColor=white"></a>
-  <a href="https://github.com/ManiraM-1/spacejump/actions/workflows/build-apk.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/ManiraM-1/spacejump/build-apk.yml?branch=main&label=build&style=for-the-badge"></a>
+  <a href="https://github.com/apanimelover55-cmyk/ZUBY/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/badge/download-latest%20APK-9BEA2E?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/apanimelover55-cmyk/ZUBY/actions/workflows/build-apk.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/apanimelover55-cmyk/ZUBY/build-apk.yml?branch=main&label=build&style=for-the-badge"></a>
   <img alt="Android 11 or newer" src="https://img.shields.io/badge/android-11%2B-3FB045?style=for-the-badge&logo=android&logoColor=white">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-232552?style=for-the-badge"></a>
 </p>
 
 <h3 align="center">Say what you want. Watch your phone do it.</h3>
 
-SpaceJump is a voice-driven AI agent that operates your Android phone in real time. Tap
-**Talk**, leave the app and say one sentence. SpaceJump turns it into every step it takes,
+ZUBY is a voice-driven AI agent that operates your Android phone in real time. Tap
+**Talk**, leave the app and say one sentence. ZUBY turns it into every step it takes,
 across apps:
 
 - *"Open WhatsApp and tell Ravi I'm 10 minutes late"*
@@ -44,10 +44,10 @@ phone. No computer and no cable needed.
 
 ## Download
 
-**[⬇ Download the latest APK](https://github.com/ManiraM-1/spacejump/releases/latest)**
+**[⬇ Download the latest APK](https://github.com/apanimelover55-cmyk/ZUBY/releases/latest)**
 
 Open that link **on your phone**, scroll to **Assets**, and tap the file named
-`SpaceJump-<number>.apk`. This page always has the latest published build.
+`ZUBY-<number>.apk`. This page always has the latest published build.
 Check the [changelog](CHANGELOG.md) for what changed. Items under **Unreleased**
 are on the main branch and may be newer than the APK on the Releases page.
 
@@ -63,7 +63,7 @@ are on the main branch and may be newer than the APK on the Releases page.
 ## Getting started
 
 Setup takes about five minutes and has four parts: install the app, get an OpenRouter key,
-give SpaceJump the permissions it needs, and save the key in the app.
+give ZUBY the permissions it needs, and save the key in the app.
 
 ### 1. Install the app
 
@@ -81,13 +81,13 @@ give SpaceJump the permissions it needs, and save the key in the app.
 
 ### 2. Get an OpenRouter API key
 
-**What it is:** SpaceJump doesn't run its own AI servers. It uses AI models through
+**What it is:** ZUBY doesn't run its own AI servers. It uses AI models through
 [OpenRouter](https://openrouter.ai), a service that gives one account access to many models.
 An **API key** is a long password that lets the app use your OpenRouter account. You pay
-OpenRouter directly for what the app uses. SpaceJump never sees your payment details.
+OpenRouter directly for what the app uses. ZUBY never sees your payment details.
 
 **Do I need to pay?** Yes, a little. The default models are paid models, so your account
-needs credit before SpaceJump can work. They're cheap: the main model is listed at about
+needs credit before ZUBY can work. They're cheap: the main model is listed at about
 3 US cents per million tokens (pieces of words) it reads and 60 cents per million it writes.
 OpenRouter adds a small card fee on top of the credit you buy. Current prices are on each
 model's page at [openrouter.ai/models](https://openrouter.ai/models).
@@ -99,7 +99,7 @@ model's page at [openrouter.ai/models](https://openrouter.ai/models).
 2. Open **[openrouter.ai/settings/credits](https://openrouter.ai/settings/credits)** and add
    credit with a card. A small amount is enough to start.
 3. Open **[openrouter.ai/keys](https://openrouter.ai/keys)** and create a new key.
-4. Give it a name you'll recognise, such as `SpaceJump`. Setting a **credit limit** is a good
+4. Give it a name you'll recognise, such as `ZUBY`. Setting a **credit limit** is a good
    idea: if the key is ever misused, it can't spend more than that.
 5. Create it, then **copy the key straight away**. It starts with `sk-or-v1-`, and
    OpenRouter shows the whole key **only once**. If you lose it, delete it and create a new one.
@@ -108,20 +108,20 @@ model's page at [openrouter.ai/models](https://openrouter.ai/models).
 screenshots or code. If you think someone has seen it, delete it at
 [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) and create a new one.
 
-### 3. Give SpaceJump its permissions
+### 3. Give ZUBY its permissions
 
-Open SpaceJump and tap the **Finish setup** card, or the **⚙ settings** button in the top
+Open ZUBY and tap the **Finish setup** card, or the **⚙ settings** button in the top
 right. The **Setup** list has three required items and an optional list of excluded apps.
 
 #### Accessibility
 
-SpaceJump uses Android's **Accessibility** permission to read what's on the screen and to tap
+ZUBY uses Android's **Accessibility** permission to read what's on the screen and to tap
 and type for you. Without it, the app can't do anything.
 
 1. Tap **Accessibility**. Android's Accessibility settings open.
 2. Find the list of installed apps. Its name depends on your phone:
 
-   | Phone | Where SpaceJump is listed |
+   | Phone | Where ZUBY is listed |
    |---|---|
    | Samsung | **Installed apps** |
    | Xiaomi, Redmi, POCO | **Downloaded apps** |
@@ -129,32 +129,32 @@ and type for you. Without it, the app can't do anything.
    | Pixel, Motorola, Nothing | **Downloaded apps** |
    | Vivo, iQOO | **Installed services** |
 
-3. Tap **SpaceJump**, turn the switch **on**, and tap **Allow**.
-4. Go back to SpaceJump.
+3. Tap **ZUBY**, turn the switch **on**, and tap **Allow**.
+4. Go back to ZUBY.
 
-Turn on **only SpaceJump**. Leave everything else on that page, such as TalkBack, as it is.
+Turn on **only ZUBY**. Leave everything else on that page, such as TalkBack, as it is.
 
 #### Is the switch greyed out, or does it say "Restricted setting"?
 
 Android 13 and newer block Accessibility for apps installed from an APK file until you allow
 it once:
 
-1. Go to **Settings → Apps → SpaceJump**.
+1. Go to **Settings → Apps → ZUBY**.
 2. Tap the **⋮** menu in the top-right corner and choose **Allow restricted settings**.
    Confirm with your PIN or fingerprint.
    *If the menu doesn't show that option, try turning the Accessibility switch on once first,
    then come back to the menu.*
-3. Go back to Accessibility and turn SpaceJump on.
+3. Go back to Accessibility and turn ZUBY on.
 
 #### Microphone
 
-Tap **Microphone** and choose **While using the app**. SpaceJump only listens while a session
+Tap **Microphone** and choose **While using the app**. ZUBY only listens while a session
 is running.
 
 #### Notifications
 
 The first time you tap **Talk**, Android asks to allow notifications. Tap **Allow**. The
-notification is what lets SpaceJump keep listening while you use other apps.
+notification is what lets ZUBY keep listening while you use other apps.
 
 ### 4. Save your key in the app
 
@@ -195,7 +195,7 @@ after changing this setting.
    of the screen.
 2. Say what you want, in one sentence, as you'd say it to a person.
 3. Say **"stop"** or tap **Stop** on the pill to stop the task and keep listening.
-   To end the session, tap **Stop** in the notification or on SpaceJump's home screen.
+   To end the session, tap **Stop** in the notification or on ZUBY's home screen.
 
 **Things to try:**
 
@@ -225,30 +225,30 @@ after changing this setting.
 | "what are you doing?", "what did you search for?" | Answers from what it has done so far, without opening any app |
 
 **It talks back.** It says its answers out loud, its plan for longer tasks, and short notes
-like "Opening YouTube". Taps and scrolls stay silent. You can talk over SpaceJump to correct it.
+like "Opening YouTube". Taps and scrolls stay silent. You can talk over ZUBY to correct it.
 It checks what it hears against its own replies, including words that arrive a little late.
 
-**While a video plays**, try saying "scroll down". SpaceJump keeps listening so you can
+**While a video plays**, try saying "scroll down". ZUBY keeps listening so you can
 still give commands. On compatible phones running Android 13 or newer, it uses Android's
 echo canceler to reduce sound picked up from the speaker. If the phone or recognizer
-can't use that audio, SpaceJump falls back to the usual microphone input.
+can't use that audio, ZUBY falls back to the usual microphone input.
 
-**While you speak**, SpaceJump asks Android to keep the screen on. A few seconds after
+**While you speak**, ZUBY asks Android to keep the screen on. A few seconds after
 you finish, your normal screen timeout takes over. You don't need to change your display
 settings.
 
 **Plain requests skip the AI.** "Open YouTube", or "open YouTube and search for lo-fi music",
 open straight away. Search works this way in YouTube, Play Store, Maps, Chrome and Spotify.
 
-**App names don't have to be exact.** SpaceJump checks the different ways your phone heard
+**App names don't have to be exact.** ZUBY checks the different ways your phone heard
 you against your installed apps. It can match "యూట్యూబ్" to YouTube. If two apps fit, it
 asks which one you mean.
 
-**It listens while you talk.** If you start with "open", SpaceJump can open the app while
+**It listens while you talk.** If you start with "open", ZUBY can open the app while
 you're still speaking. Other requests wait for the full sentence. If you pause on a word
 like "the" or "open", it waits 2 seconds for the rest.
 
-**You can interrupt it.** When SpaceJump hears you, it pauses before the next tap.
+**You can interrupt it.** When ZUBY hears you, it pauses before the next tap.
 Try *"open Maps"* … *"no, Chrome"*. If it only hears noise, it carries on after about
 2.5 seconds. You can also correct a task within 6 seconds of it finishing, or within
 30 seconds after you say "no".
@@ -262,13 +262,13 @@ Try an instant command like "go back". Requests that need the AI still need inte
 
 Run through this once after setup:
 
-- [ ] In SpaceJump's settings, **Setup** shows **Accessibility: On**, **Microphone: Allowed** and **OpenRouter key: Saved**, each with a tick, and the home screen no longer shows the **Finish setup** card.
+- [ ] In ZUBY's settings, **Setup** shows **Accessibility: On**, **Microphone: Allowed** and **OpenRouter key: Saved**, each with a tick, and the home screen no longer shows the **Finish setup** card.
 - [ ] Tapping **Talk** sends the app to the background, and the **status pill** appears at the top.
 - [ ] While you speak, the pill shows your words in quotes.
 - [ ] Say **"open the calculator and work out 20 times 4"**. The calculator opens and shows **80**.
 - [ ] Say **"stop"**. The pill shows **Stopped**, then **Listening**.
 
-If a step fails, open SpaceJump's settings and tap **Session log** under **Help**. It shows
+If a step fails, open ZUBY's settings and tap **Session log** under **Help**. It shows
 what was heard, what the AI replied, and any error.
 
 ---
@@ -278,7 +278,7 @@ what was heard, what the AI replied, and any error.
 | Problem | Fix |
 |---|---|
 | Accessibility switch is greyed out | See [Is the switch greyed out?](#is-the-switch-greyed-out-or-does-it-say-restricted-setting) |
-| "Turn on SpaceJump in Accessibility settings first" | Accessibility was switched off. Phones sometimes do this after an update or a battery-saver clean-up. Turn it back on. |
+| "Turn on ZUBY in Accessibility settings first" | Accessibility was switched off. Phones sometimes do this after an update or a battery-saver clean-up. Turn it back on. |
 | "Add your OpenRouter API key first" | Paste the key and tap **Save key**. |
 | **Model Error** with "HTTP 402" | Your OpenRouter credit has run out. Add credit. |
 | **Model Error** with "HTTP 401" | The key is wrong or was deleted. Create a new one and save it. |
@@ -289,9 +289,9 @@ what was heard, what the AI replied, and any error.
 | It stops listening after a while | A session ends after 5 idle minutes. Tap **Talk** to start another. If it stops earlier, check your phone's battery settings. |
 | It answers a video or its own voice | Lower the speaker volume or try headphones. In **Settings → Help → Session log**, look for “Native AEC enabled” followed by “recognizer reading processed audio”, or “Standard microphone” and the fallback reason. Echo reduction varies by phone. |
 | The screen still goes dark while I talk | Check that the pill is visible and shows your words. If it happens again, note the phone model, Android version and display timeout. |
-| Google Pay says "Payments blocked for safety" | Close the payment app. Check that SpaceJump is off in Android Accessibility settings before reopening it. If the warning stays, follow [Google Pay’s recovery steps](https://support.google.com/pay/india/answer/17165523). |
-| SpaceJump turned off when I opened another app | Some multipurpose apps register for UPI. Close the app and turn SpaceJump back on manually in Android Accessibility settings. |
-| "App not installed" when updating | The new APK was signed with a different key. Uninstall SpaceJump, then install the new APK. |
+| Google Pay says "Payments blocked for safety" | Close the payment app. Check that ZUBY is off in Android Accessibility settings before reopening it. If the warning stays, follow [Google Pay’s recovery steps](https://support.google.com/pay/india/answer/17165523). |
+| ZUBY turned off when I opened another app | Some multipurpose apps register for UPI. Close the app and turn ZUBY back on manually in Android Accessibility settings. |
+| "App not installed" when updating | The new APK was signed with a different key. Uninstall ZUBY, then install the new APK. |
 
 ---
 
@@ -308,11 +308,11 @@ flowchart LR
     F -->|new screen| C
 ```
 
-1. **Listen.** Android turns your voice into text. SpaceJump checks for instant commands
+1. **Listen.** Android turns your voice into text. ZUBY checks for instant commands
    and simple app requests it can handle on the phone.
 2. **Look.** The Accessibility service lists the items it can read and where they are.
    If there's little text or the last step didn't work, it can also take a screenshot.
-3. **Decide.** For tasks that need the AI, SpaceJump sends your request, the list and any
+3. **Decide.** For tasks that need the AI, ZUBY sends your request, the list and any
    screenshot to the model through OpenRouter. It streams back moves as small JSON objects:
 
    ```json
@@ -324,9 +324,9 @@ flowchart LR
    ```
 
 4. **Act.** Each move runs the moment it arrives, so the phone starts moving before the AI
-   has finished replying. If the screen changes under a planned tap, SpaceJump stops and
+   has finished replying. If the screen changes under a planned tap, ZUBY stops and
    looks again instead of tapping blind.
-5. **Repeat.** Once the screen goes quiet, SpaceJump looks again and asks for the next moves,
+5. **Repeat.** Once the screen goes quiet, ZUBY looks again and asks for the next moves,
    until the AI says `finish`.
 
 Each task is limited to 30 moves and 20 rounds, so it can't run away.
@@ -335,30 +335,30 @@ Each task is limited to 30 moves and 20 rounds, so it can't run away.
 
 ## Safety and privacy
 
-- **Before paying**, tap **Turn off SpaceJump access before paying** on the home screen.
-  Check that SpaceJump is off in Android Accessibility settings before opening your bank.
+- **Before paying**, tap **Turn off ZUBY access before paying** on the home screen.
+  Check that ZUBY is off in Android Accessibility settings before opening your bank.
 - **Automatic switch-off.** Some payment apps check Accessibility as soon as they open.
-  Even when idle, SpaceJump checks app package names on your phone. When it detects
+  Even when idle, ZUBY checks app package names on your phone. When it detects
   Google Pay, PhonePe, Paytm, BHIM or another protected app, it switches off its own
   Accessibility service and ends any voice session. Detection can be late or miss an app.
 - **Settings → Excluded apps** lets you choose any other app that should turn off
-  SpaceJump’s Accessibility service when opened. Saving the list ends the current session.
+  ZUBY’s Accessibility service when opened. Saving the list ends the current session.
   Recognized payment apps are already excluded, so they don’t appear in the picker.
-- **After paying**, close the payment app and [turn SpaceJump back on](#accessibility)
+- **After paying**, close the payment app and [turn ZUBY back on](#accessibility)
   in Android Accessibility settings. Tap **Talk** to start a new session.
-- **Checkout in other apps.** SpaceJump stops when it recognizes payment buttons or UPI PIN
+- **Checkout in other apps.** ZUBY stops when it recognizes payment buttons or UPI PIN
   prompts in English or Telugu.
   Never dictate payment details or PINs. Handle payments yourself.
 - **Other sensitive actions** such as sending or deleting still have a countdown with a Cancel button.
 - **It stops listening by itself** after 5 idle minutes. Speech and time spent on a task count as activity.
-- **To stop listening**, tap **Stop** in the notification or on SpaceJump's home screen.
+- **To stop listening**, tap **Stop** in the notification or on ZUBY's home screen.
   Saying "stop" or tapping **Stop** on the pill stops the current task and keeps listening.
-- **What leaves your phone.** During a session, SpaceJump can send your words, the phone's
+- **What leaves your phone.** During a session, ZUBY can send your words, the phone's
   other guesses, on-screen items and screenshots to OpenRouter and your chosen model provider.
   Stop the session before opening anything private.
 
 - **Your key** is stored encrypted on your phone and is only sent to OpenRouter.
-- **No accounts, no analytics, no servers of our own.** SpaceJump talks only to OpenRouter.
+- **No accounts, no analytics, no servers of our own.** ZUBY talks only to OpenRouter.
 
 ---
 
@@ -366,5 +366,5 @@ Each task is limited to 30 moves and 20 rounds, so it can't run away.
 
 Licensed under the [Apache License 2.0](LICENSE).
 
-SpaceJump is experimental. It acts on your phone for you, so keep an eye on it, especially in
+ZUBY is experimental. It acts on your phone for you, so keep an eye on it, especially in
 apps where a wrong tap matters.

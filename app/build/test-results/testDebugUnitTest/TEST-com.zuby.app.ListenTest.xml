@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zuby.app.ListenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:57:08" hostname="archlinux" time="8.044">
+  <properties/>
+  <testcase name="openAndSearchRunWithoutTheModel" classname="com.zuby.app.ListenTest" time="0.075"/>
+  <testcase name="repliesAreCleanedBeforeTheyAreShown" classname="com.zuby.app.ListenTest" time="0.016"/>
+  <testcase name="aQuestionAboutTheWorkMakesNoMoves" classname="com.zuby.app.ListenTest" time="0.027"/>
+  <testcase name="aTapThatDoesNothingIsNotRepeatedForever" classname="com.zuby.app.ListenTest" time="0.014"/>
+  <testcase name="aVoiceStopsTheNextTapsAtOnce" classname="com.zuby.app.ListenTest" time="0.671"/>
+  <testcase name="noiseWithNoWordsLetsTheWorkGoOn" classname="com.zuby.app.ListenTest" time="3.4"/>
+  <testcase name="earlierTasksAreShownToTheModel" classname="com.zuby.app.ListenTest" time="0.039"/>
+  <testcase name="waitHoldsTheWorkUntilGoOn" classname="com.zuby.app.ListenTest" time="3.196"/>
+  <testcase name="anOpenAndSearchThatStartedEarlyStillTakesTheQuickPath" classname="com.zuby.app.ListenTest" time="0.028"/>
+  <testcase name="noStopsTheBatchAndTheNextSentenceFixesTheTask" classname="com.zuby.app.ListenTest" time="0.575"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

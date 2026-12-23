@@ -1,0 +1,126 @@
+[
+    {
+        "merged": "com.zuby.app-debug-34:/layout_activity_main.xml.flat",
+        "source": "com.zuby.app-main-36:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_card.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_card.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_check.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_check.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable-nodpi_logo.png.flat",
+        "source": "com.zuby.app-main-36:/drawable-nodpi/logo.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/layout_activity_settings.xml.flat",
+        "source": "com.zuby.app-main-36:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_check.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_check.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.zuby.app-main-36:/mipmap-xxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_status.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_status.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_halo_inner.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_halo_inner.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_settings.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-anydpi_ic_launcher_round.xml.flat",
+        "source": "com.zuby.app-main-36:/mipmap-anydpi/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_back.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_back.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_talk.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_talk.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_stat_zuby.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_stat_zuby.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_todo.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_todo.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_chevron.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_chevron.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "com.zuby.app-main-36:/mipmap-hdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_row.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_row.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "com.zuby.app-main-36:/mipmap-mdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_icon_button.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_icon_button.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_halo_outer.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_halo_outer.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_voice.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_voice.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_warn_card.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_warn_card.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.zuby.app-main-36:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-anydpi_ic_launcher.xml.flat",
+        "source": "com.zuby.app-main-36:/mipmap-anydpi/ic_launcher.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.zuby.app-main-36:/mipmap-xhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/xml_accessibility_service_config.xml.flat",
+        "source": "com.zuby.app-main-36:/xml/accessibility_service_config.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_voice.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_voice.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_talk_stop.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_talk_stop.xml"
+    }
+]

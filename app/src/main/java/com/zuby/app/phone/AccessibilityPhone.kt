@@ -49,7 +49,7 @@ class AccessibilityPhone(
             invalidate()
             if (protectedApp) disableAccess() else stopSession()
         }
-        throw PhoneException(if (protectedApp) "SpaceJump stopped for an excluded app." else "SpaceJump stopped. Handle payments yourself.")
+        throw PhoneException(if (protectedApp) "ZUBY stopped for an excluded app." else "ZUBY stopped. Handle payments yourself.")
     }
 
     private fun checkWindows() {
@@ -273,7 +273,7 @@ class AccessibilityPhone(
     private suspend fun type(text: String, submit: Boolean, screen: Screen) {
         val field = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: focusOnlyField(screen)
             ?: throw PhoneException("No text field is selected: tap one first")
-        if (field.isPassword) throw PhoneException("SpaceJump never types passwords. Please type it yourself")
+        if (field.isPassword) throw PhoneException("ZUBY never types passwords. Please type it yourself")
         // The field's old text is replaced, not added to: typing the same name again into a search
         // box that already holds it used to make "NameName" and nothing matched.
         val args = Bundle().apply {

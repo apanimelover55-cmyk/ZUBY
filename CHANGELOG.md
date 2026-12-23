@@ -1,32 +1,32 @@
 # Changelog
 
 Code pushes build and test an APK. Releases are published by hand from `main` on the
-[Releases page](https://github.com/ManiraM-1/spacejump/releases).
+[Releases page](https://github.com/apanimelover55-cmyk/ZUBY/releases).
 
-## [Build 30](https://github.com/ManiraM-1/spacejump/releases/tag/build-30) · 21 December 2026
+## [Build 30](https://github.com/apanimelover55-cmyk/ZUBY/releases/tag/build-30) · 21 December 2026
 
-- A reel or the end of SpaceJump's own reply could sound like a new command. On compatible
-  Android 13+ phones, SpaceJump now uses native echo cancellation and checks for late
+- A reel or the end of ZUBY's own reply could sound like a new command. On compatible
+  Android 13+ phones, ZUBY now uses native echo cancellation and checks for late
   copies of its replies. You can still talk over playback. If the recognizer can't use
   processed audio, listening continues with the standard microphone.
-- The screen could go dark while you were speaking. SpaceJump now keeps it awake during
+- The screen could go dark while you were speaking. ZUBY now keeps it awake during
   detected speech and releases it shortly afterward. The idle timer also counts speech
   on phones that only return the finished sentence.
 - Renamed **Payment apps** to **Excluded apps** in Settings. You can choose any app
-  that should turn off SpaceJump access when opened. Your saved choices stay the same.
+  that should turn off ZUBY access when opened. Your saved choices stay the same.
 
-## [Build 23](https://github.com/ManiraM-1/spacejump/releases/tag/build-23) · 21 December 2026
+## [Build 23](https://github.com/apanimelover55-cmyk/ZUBY/releases/tag/build-23) · 21 December 2026
 
 ### Payment apps
 
-- Google Pay could block a payment even when SpaceJump wasn't listening. Stopping the
+- Google Pay could block a payment even when ZUBY wasn't listening. Stopping the
   voice session or turning off screenshots alone didn't clear the warning in testing.
-  SpaceJump now switches off its own Accessibility service when it detects a protected
+  ZUBY now switches off its own Accessibility service when it detects a protected
   app, even while idle. Screenshots are still available for everyday tasks.
-- Add your bank under **Settings → Payment apps**. Some apps check before SpaceJump
-  detects them, so you can also tap **Turn off SpaceJump access before paying** first.
-  After paying, close the app and turn SpaceJump back on in Android Accessibility settings.
-- SpaceJump stops at common payment buttons and UPI PIN prompts in English and Telugu.
+- Add your bank under **Settings → Payment apps**. Some apps check before ZUBY
+  detects them, so you can also tap **Turn off ZUBY access before paying** first.
+  After paying, close the app and turn ZUBY back on in Android Accessibility settings.
+- ZUBY stops at common payment buttons and UPI PIN prompts in English and Telugu.
 
 ### English and Telugu
 
@@ -34,7 +34,7 @@ Code pushes build and test an APK. Releases are published by hand from `main` on
   installs use Auto. Updates keep the language you chose.
 - Say "YouTube open cheyyi" or "యూట్యూబ్ ఓపెన్ చెయ్యి". You can mix both languages
   when opening apps, searching or giving instant commands.
-- If your phone has no Telugu voice, SpaceJump answers in English.
+- If your phone has no Telugu voice, ZUBY answers in English.
 
 ### Hears you better
 

@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.SpaceJump" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.ZUBY" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/lime</item>
         <item name="colorOnPrimary">@color/bg</item>
         <item name="colorSurface">@color/surface</item>

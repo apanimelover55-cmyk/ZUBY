@@ -101,7 +101,7 @@ class Pilot(
         val steps = mutableListOf<String>()
         var typed: String? = null
         var opened: String? = null
-        /** The user asked about SpaceJump's own work: moves other than reply and finish are skipped. */
+        /** The user asked about ZUBY's own work: moves other than reply and finish are skipped. */
         var askOnly = false
         /** A plain "open X" or "search for Y on X" that runs without the model. */
         var fast: FastPath.Ask? = null
@@ -155,7 +155,7 @@ class Pilot(
     /** True while a task is being carried out. */
     val busy: Boolean get() = running != null
 
-    /** Whether SpaceJump talks back. "Be quiet" turns it off, "talk to me" turns it on. */
+    /** Whether ZUBY talks back. "Be quiet" turns it off, "talk to me" turns it on. */
     var talking = true
         private set
     private var lastSaid = ""
@@ -586,7 +586,7 @@ class Pilot(
         show(AgentStatus.listening)
     }
 
-    /** "Close it": closes the app in front through the recent apps screen, never SpaceJump itself. */
+    /** "Close it": closes the app in front through the recent apps screen, never ZUBY itself. */
     private suspend fun closeApp(heard: String) {
         show(AgentStatus(Phase.ACTING, "Closing the app", heard))
         try {

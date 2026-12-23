@@ -23,7 +23,7 @@ import com.zuby.app.agent.Phase
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
 import com.zuby.app.service.SessionBus
-import com.zuby.app.service.SpaceJumpService
+import com.zuby.app.service.ZubyService
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
         setupCard.setOnClickListener { openSettings() }
         talk.setOnClickListener { onTalk() }
         findViewById<View>(R.id.payment_off).setOnClickListener {
-            SpaceJumpService.instance?.turnOffAccess()
+            ZubyService.instance?.turnOffAccess()
         }
 
         lifecycleScope.launch {
@@ -112,7 +112,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onTalk() {
         if (SessionBus.running.value) {
-            SpaceJumpService.instance?.stopSession()
+            ZubyService.instance?.stopSession()
             return
         }
         val missing = Setup.missing(this, secrets)
@@ -131,7 +131,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun start() {
-        val service = SpaceJumpService.instance ?: return openSettings()
+        val service = ZubyService.instance ?: return openSettings()
         val problem = service.startSession()
         if (problem != null) {
             Toast.makeText(this, problem, Toast.LENGTH_LONG).show()

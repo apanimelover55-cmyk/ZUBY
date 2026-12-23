@@ -24,7 +24,7 @@
             <ImageView
                 android:layout_width="30dp"
                 android:layout_height="30dp"
-                android:contentDescription="SpaceJump logo"
+                android:contentDescription="ZUBY logo"
                 android:src="@drawable/logo" />
 
             <TextView
@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="SPACEJUMP"
+                android:text="ZUBY"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -233,7 +233,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="Turn off SpaceJump access before paying"
+            android:text="Turn off ZUBY access before paying"
             android:textAllCaps="false"
             android:visibility="gone" />
 

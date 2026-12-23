@@ -53,7 +53,7 @@ class SecretStore(context: Context) {
         }
 
     companion object {
-        private const val ALIAS = "spacejump_secrets"
+        private const val ALIAS = "zuby_secrets"
         private const val OPENROUTER = "openrouter"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
     }

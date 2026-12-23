@@ -72,7 +72,7 @@ data class PlanRequest(
     val apps: List<String> = emptyList(),
     /** Short summaries of tasks finished a little earlier in this session, oldest first. */
     val earlier: List<String> = emptyList(),
-    /** The user asked about SpaceJump's own work: the answer needs no moves. */
+    /** The user asked about ZUBY's own work: the answer needs no moves. */
     val askOnly: Boolean = false,
     /** The plan the model gave earlier in this task. */
     val plan: String? = null,
