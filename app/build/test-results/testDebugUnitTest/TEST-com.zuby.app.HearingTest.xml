@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.HearingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:22" hostname="archlinux" time="0.031">
+<testsuite name="com.zuby.app.HearingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:21" hostname="archlinux" time="0.036">
   <properties/>
-  <testcase name="theFirstGuessStaysWhenNothingIsBetter" classname="com.zuby.app.HearingTest" time="0.002"/>
+  <testcase name="theFirstGuessStaysWhenNothingIsBetter" classname="com.zuby.app.HearingTest" time="0.004"/>
   <testcase name="creditErrorsSayWhatToDo" classname="com.zuby.app.HearingTest" time="0.001"/>
   <testcase name="theQuickPathSkipsPhrasesThatAreNotApps" classname="com.zuby.app.HearingTest" time="0.017"/>
   <testcase name="theBackupIsNotAskedWhenCreditsRanOut" classname="com.zuby.app.HearingTest" time="0.004"/>

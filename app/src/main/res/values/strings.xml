@@ -2,5 +2,5 @@
     <string name="app_name">Zuby</string>
     <string name="channel_name">Voice session</string>
     <string name="notification_text">Listening. Say what to do on your phone.</string>
-    <string name="accessibility_description">Zuby reads what is on your screen and taps, types and scrolls for you when you ask it to by voice. Screenshots and the list of on-screen items are sent to the AI model you chose on OpenRouter, only while a session is running. Even when idle, ZUBY checks app identities locally to turn its own accessibility off for recognized payment apps and any other apps you exclude. Turn it back on manually afterward.</string>
+    <string name="accessibility_description">Zuby reads what is on your screen and taps, types and scrolls for you when you ask it to by voice. Screenshots and the list of on-screen items are sent to the AI model you chose on OpenRouter, or to Google AI Studio when the free Google AI brain is on, only while a session is running. With a Google AI Studio key saved, your spoken commands are also sent to Google to be understood. Even when idle, ZUBY checks app identities locally to turn its own accessibility off for recognized payment apps and any other apps you exclude. Turn it back on manually afterward.</string>
 </resources>

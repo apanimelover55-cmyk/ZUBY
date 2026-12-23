@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.MovesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:36" hostname="archlinux" time="0.006">
+<testsuite name="com.zuby.app.MovesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:33" hostname="archlinux" time="0.006">
   <properties/>
   <testcase name="streamFindsObjectsAcrossChunksAndNoise" classname="com.zuby.app.MovesTest" time="0.001"/>
   <testcase name="rejectsBadObjects" classname="com.zuby.app.MovesTest" time="0.001"/>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.InterruptTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:22" hostname="archlinux" time="3.805">
+<testsuite name="com.zuby.app.InterruptTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:21" hostname="archlinux" time="3.77">
   <properties/>
-  <testcase name="aHiddenScreenIsHandedBackInsteadOfWaitingInCircles" classname="com.zuby.app.InterruptTest" time="0.281"/>
-  <testcase name="theSameReplyIsSpokenOnce" classname="com.zuby.app.InterruptTest" time="2.642"/>
-  <testcase name="closeEverythingSwipesCardsWhenThereIsNoButtonAndDidYouIsAnsweredAboutIt" classname="com.zuby.app.InterruptTest" time="0.088"/>
-  <testcase name="waitingRoundsHandBackRatherThanGivingUp" classname="com.zuby.app.InterruptTest" time="0.776"/>
-  <testcase name="commonAppsAreFoundByTheirOtherNames" classname="com.zuby.app.InterruptTest" time="0.001"/>
+  <testcase name="aHiddenScreenIsHandedBackInsteadOfWaitingInCircles" classname="com.zuby.app.InterruptTest" time="0.27"/>
+  <testcase name="theSameReplyIsSpokenOnce" classname="com.zuby.app.InterruptTest" time="2.63"/>
+  <testcase name="closeEverythingSwipesCardsWhenThereIsNoButtonAndDidYouIsAnsweredAboutIt" classname="com.zuby.app.InterruptTest" time="0.084"/>
+  <testcase name="waitingRoundsHandBackRatherThanGivingUp" classname="com.zuby.app.InterruptTest" time="0.769"/>
+  <testcase name="commonAppsAreFoundByTheirOtherNames" classname="com.zuby.app.InterruptTest" time="0.0"/>
   <testcase name="itsOwnVoiceIsIgnoredButTheUserIsHeard" classname="com.zuby.app.InterruptTest" time="0.001"/>
-  <testcase name="theSameAppIsNotOpenedTwiceInARow" classname="com.zuby.app.InterruptTest" time="0.015"/>
+  <testcase name="theSameAppIsNotOpenedTwiceInARow" classname="com.zuby.app.InterruptTest" time="0.014"/>
   <testcase name="nearlyTheSameReplyCountsAsTheSame" classname="com.zuby.app.InterruptTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

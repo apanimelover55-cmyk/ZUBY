@@ -272,7 +272,9 @@ class ZubyService : AccessibilityService() {
         )
         // With a Google AI Studio key, Gemini hears each command too: the on-device model alone gets
         // accents and words like "biryani" wrong. The recording goes to Google with the key.
-        val ear = freeKey.takeIf { it.isNotBlank() }?.let { GeminiEar(it) }
+        // Gemini hearing stays on whenever a key is saved, even if the free brain is off.
+        val googleKey = secrets.geminiKey
+        val ear = googleKey.takeIf { it.isNotBlank() }?.let { GeminiEar(it) }
         if (useModels) {
             SessionBus.add(
                 if (ear != null) "Gemini hears each command too (your Google key; commands are sent to Google)"

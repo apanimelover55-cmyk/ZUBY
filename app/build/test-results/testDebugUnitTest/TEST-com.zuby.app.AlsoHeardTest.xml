@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.AlsoHeardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:21" hostname="archlinux" time="0.595">
+<testsuite name="com.zuby.app.AlsoHeardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:20" hostname="archlinux" time="0.418">
   <properties/>
-  <testcase name="noInternetSwitchesToOfflineOnlyWhenThePhoneHasIt" classname="com.zuby.app.AlsoHeardTest" time="0.038"/>
-  <testcase name="theBriefShowsOtherGuessesOnlyWhenThereAreSome" classname="com.zuby.app.AlsoHeardTest" time="0.067"/>
-  <testcase name="onlineIsTriedAgainAfterAMinute" classname="com.zuby.app.AlsoHeardTest" time="0.0"/>
+  <testcase name="noInternetSwitchesToOfflineOnlyWhenThePhoneHasIt" classname="com.zuby.app.AlsoHeardTest" time="0.024"/>
+  <testcase name="theBriefShowsOtherGuessesOnlyWhenThereAreSome" classname="com.zuby.app.AlsoHeardTest" time="0.028"/>
+  <testcase name="onlineIsTriedAgainAfterAMinute" classname="com.zuby.app.AlsoHeardTest" time="0.001"/>
   <testcase name="aMissingLanguagePackGoesBackOnline" classname="com.zuby.app.AlsoHeardTest" time="0.0"/>
-  <testcase name="theQuickPathStillNeedsNoModel" classname="com.zuby.app.AlsoHeardTest" time="0.436"/>
-  <testcase name="otherGuessesReachTheModel" classname="com.zuby.app.AlsoHeardTest" time="0.052"/>
+  <testcase name="theQuickPathStillNeedsNoModel" classname="com.zuby.app.AlsoHeardTest" time="0.293"/>
+  <testcase name="otherGuessesReachTheModel" classname="com.zuby.app.AlsoHeardTest" time="0.07"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

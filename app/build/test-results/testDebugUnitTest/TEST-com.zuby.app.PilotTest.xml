@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.PilotTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:36" hostname="archlinux" time="3.323">
+<testsuite name="com.zuby.app.PilotTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:33" hostname="archlinux" time="3.328">
   <properties/>
-  <testcase name="aHeldSentenceGoesAheadAfterSilence" classname="com.zuby.app.PilotTest" time="2.312"/>
-  <testcase name="aCutOffSentenceWaitsForTheRest" classname="com.zuby.app.PilotTest" time="0.078"/>
-  <testcase name="aWholeSumRunsInOneBatchAndTheResultIsRead" classname="com.zuby.app.PilotTest" time="0.015"/>
+  <testcase name="aHeldSentenceGoesAheadAfterSilence" classname="com.zuby.app.PilotTest" time="2.31"/>
+  <testcase name="aCutOffSentenceWaitsForTheRest" classname="com.zuby.app.PilotTest" time="0.077"/>
+  <testcase name="aWholeSumRunsInOneBatchAndTheResultIsRead" classname="com.zuby.app.PilotTest" time="0.026"/>
   <testcase name="statusQuestionsDontGoToTheModel" classname="com.zuby.app.PilotTest" time="0.054"/>
-  <testcase name="longPausesFromTheModelAreCut" classname="com.zuby.app.PilotTest" time="0.863"/>
+  <testcase name="longPausesFromTheModelAreCut" classname="com.zuby.app.PilotTest" time="0.861"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

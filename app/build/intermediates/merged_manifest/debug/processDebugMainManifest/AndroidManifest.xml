@@ -68,6 +68,18 @@
             android:name="com.zuby.app.ui.SettingsActivity"
             android:exported="false" />
 
+        <!-- Experiment: compare on-device speech models with the phone's recognizer. -->
+        <activity
+            android:name="com.zuby.app.stt.SttTestActivity"
+            android:exported="true"
+            android:label="Speech test" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name="com.zuby.app.service.ZubyService"
             android:exported="true"
