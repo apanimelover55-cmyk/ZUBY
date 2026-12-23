@@ -5,8 +5,8 @@ import com.zuby.app.model.Move
 import com.zuby.app.model.Screen
 
 /**
- * Decides, without the model, when a move needs the countdown before it runs: anything that
- * spends money, sends something to other people, or destroys data.
+ * Decides, without the model, when a move needs the user's yes before it runs: anything that
+ * spends money, sends something to other people, starts a call, or destroys data.
  */
 object Guard {
     private val money = listOf(
@@ -106,28 +106,51 @@ object Guard {
         return null
     }
 
-    fun check(move: Move, screen: Screen): String? {
-        if (move.markedSensitive) return describe(move, screen)
+    /** The short line for a step that needs the user's yes, or null when it can just run. */
+    fun check(move: Move, screen: Screen): String? = review(move, screen)?.summary
+
+    /**
+     * Whether [move] needs the user's yes before it runs, and how to ask. [typed] is the text typed
+     * a moment ago in the same app, shown as the message when a Send button is tapped.
+     */
+    fun review(move: Move, screen: Screen, typed: String? = null): Approval? {
+        val app = screen.appLabel.substringBefore(" (").trim().ifEmpty { null }
+        val to = move.recipient
         return when (move) {
-            is Move.Tap, is Move.TapAt -> tapRisk(move, screen)
-            is Move.Type -> if (move.submit && sendsOnSubmit(screen)) "Send \u201C${move.text.take(40)}\u201D" else null
+            is Move.Type -> {
+                if (!move.submit && !move.markedSensitive) return null
+                if (!move.markedSensitive && !sendsOnSubmit(screen)) return null
+                Approval(Risk.SEND, move.text, to, app, move.text)
+            }
+            is Move.Tap, is Move.TapAt -> {
+                val target = screen.targetOf(move)
+                val risk = target?.let { tapRisk(it, screen) } ?: if (move.markedSensitive) Risk.SENSITIVE else return null
+                val name = target?.let { it.name.ifEmpty { it.ref } }?.take(40)?.ifEmpty { null } ?: "this"
+                val body = if (risk == Risk.SEND || risk == Risk.POST) typed?.take(MAX_BODY) else null
+                Approval(risk, name, to, app, body)
+            }
             else -> null
         }
     }
 
-    private fun tapRisk(move: Move, screen: Screen): String? {
-        val target = screen.targetOf(move) ?: return null
+    private const val MAX_BODY = 300
+
+    private val posting = listOf("post", "publish", "tweet", "upload", "share post", "comment").map { Words.of(it) }
+
+    private fun tapRisk(target: Element, screen: Screen): Risk? {
         if (target.editable || target.toggle) return null
         val nameWords = Words.of(target.name).takeIf { it.size <= LONGEST_BUTTON_NAME } ?: emptyList()
         val refWords = Words.of(target.ref)
-        val hit = listOf(money, outgoing, calling, destructive).any { group ->
-            group.any { Words.containsPhrase(nameWords, it) || Words.containsPhrase(refWords, it) }
+        fun hits(group: List<List<String>>) = group.any { Words.containsPhrase(nameWords, it) || Words.containsPhrase(refWords, it) }
+        return when {
+            hits(money) -> Risk.MONEY
+            hits(calling) -> Risk.CALL
+            hits(posting) -> Risk.POST
+            hits(outgoing) -> Risk.SEND
+            hits(destructive) -> Risk.DESTROY
+            (screen.pkg in moneyApps || target.pkg in moneyApps) && moneyAppConfirm.any { Words.containsPhrase(nameWords, it) } -> Risk.MONEY
+            else -> null
         }
-        if (hit) return "Tap \u201C${target.name.ifEmpty { target.ref }.take(40)}\u201D"
-        if ((screen.pkg in moneyApps || target.pkg in moneyApps) && moneyAppConfirm.any { Words.containsPhrase(nameWords, it) }) {
-            return "Tap \u201C${target.name.take(40)}\u201D in ${screen.appLabel.substringBefore(" (")}"
-        }
-        return null
     }
 
     private fun sendsOnSubmit(screen: Screen): Boolean {
@@ -136,10 +159,5 @@ object Guard {
             val w = Words.of(e.name) + Words.of(e.ref)
             outgoing.any { Words.containsPhrase(w, it) } || money.any { Words.containsPhrase(w, it) }
         }
-    }
-
-    private fun describe(move: Move, screen: Screen): String = when (move) {
-        is Move.Type -> "Send \u201C${move.text.take(40)}\u201D"
-        else -> screen.targetOf(move)?.let { "Tap \u201C${it.name.ifEmpty { it.ref }.take(40)}\u201D" } ?: "A sensitive step"
     }
 }

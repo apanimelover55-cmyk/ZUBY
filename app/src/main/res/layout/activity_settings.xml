@@ -75,6 +75,21 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_marginTop="24dp"
+            android:text="ASSISTANT" />
+
+        <LinearLayout
+            android:id="@+id/assistant_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="24dp"
             android:text="PRIVACY" />
 
         <TextView
@@ -84,7 +99,7 @@
             android:background="@drawable/bg_card"
             android:lineSpacingExtra="3dp"
             android:padding="20dp"
-            android:text="During voice sessions, ZUBY can send screenshots and screen text to OpenRouter. Even when idle, it checks app identities locally. Opening an excluded app turns off ZUBY’s Accessibility service. Recognized payment apps are excluded automatically. Turn it back on manually after leaving the app. Detection can be late or incomplete. For payments, switch off access before opening your bank."
+            android:text="During voice sessions, ZUBY can send screenshots and screen text to OpenRouter, or to Google AI Studio when the free Google AI brain is on. With a Google AI Studio key, Gemini also hears your spoken commands. Even when idle, it checks app identities locally. Opening an excluded app turns off ZUBY’s Accessibility service. Recognized payment apps are excluded automatically. Turn it back on manually after leaving the app. Detection can be late or incomplete. For payments, switch off access before opening your bank."
             android:textColor="#C9CBE0"
             android:textSize="13sp" />
 

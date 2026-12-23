@@ -3119,6 +3119,7 @@ id animateToEnd
 id animateToStart
 id arc
 id asConfigured
+id assistant_rows
 id async
 id auto
 id autoComplete

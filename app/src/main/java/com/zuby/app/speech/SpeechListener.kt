@@ -35,9 +35,9 @@ class SpeechListener(
     private val choose: (List<String>) -> String = { it.firstOrNull().orEmpty() },
     /** The user started talking while ZUBY was speaking. */
     private val onBargeIn: () -> Unit = {},
-) {
+) : Listening {
     /** App names and command words the recognizer is asked to expect (Android 13 and newer). */
-    var bias: List<String> = emptyList()
+    override var bias: List<String> = emptyList()
 
     private companion object {
         const val VOICE_EVERY_MS = 700L
@@ -49,7 +49,7 @@ class SpeechListener(
     private var recentSpeech: String? = null
     private var recentUntil = 0L
     /** What ZUBY is saying right now, or null when it is quiet. */
-    var speaking: String? = null
+    override var speaking: String? = null
         set(value) {
             if (field != null && field != value) {
                 recentSpeech = field
@@ -217,7 +217,7 @@ class SpeechListener(
         }
     }
 
-    fun start() {
+    override fun start() {
         if (running) return
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             onProblem("No speech recognizer is available on this phone")
@@ -228,7 +228,7 @@ class SpeechListener(
         listen()
     }
 
-    fun stop() {
+    override fun stop() {
         running = false
         generation++
         nativeInput?.close()

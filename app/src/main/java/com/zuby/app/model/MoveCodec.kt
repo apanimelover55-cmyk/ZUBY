@@ -12,14 +12,15 @@ object MoveCodec {
         }
         val kind = (o.optString("do").ifEmpty { o.optString("action") }).trim().lowercase()
         val sensitive = o.optBoolean("sensitive", false)
+        val to = o.optString("to").trim().take(40).ifEmpty { null }
         return when (kind) {
             "tap" -> when {
-                o.has("id") -> o.optInt("id", -1).takeIf { it > 0 }?.let { Move.Tap(it, sensitive) }
-                o.has("x") && o.has("y") -> Move.TapAt(grid(o.optDouble("x")), grid(o.optDouble("y")), sensitive)
+                o.has("id") -> o.optInt("id", -1).takeIf { it > 0 }?.let { Move.Tap(it, sensitive, to) }
+                o.has("x") && o.has("y") -> Move.TapAt(grid(o.optDouble("x")), grid(o.optDouble("y")), sensitive, to)
                 else -> null
             }
             "type" -> o.optString("text").takeIf { o.has("text") }
-                ?.let { Move.Type(it, o.optBoolean("submit", false), sensitive) }
+                ?.let { Move.Type(it, o.optBoolean("submit", false), sensitive, to) }
             "scroll" -> when (o.optString("dir").lowercase()) {
                 "up" -> Move.Scroll(Dir.UP)
                 "down" -> Move.Scroll(Dir.DOWN)
@@ -67,6 +68,7 @@ object MoveCodec {
             is Move.Finish -> o.put("do", "finish").put("note", move.note)
         }
         if (move.markedSensitive) o.put("sensitive", true)
+        move.recipient?.let { o.put("to", it) }
         return o.toString()
     }
 

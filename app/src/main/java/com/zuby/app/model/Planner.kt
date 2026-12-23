@@ -36,12 +36,36 @@ object Models {
     const val DEFAULT_BACKUP = GPT_TERRA
 
     val choices = listOf(DEEPSEEK_FLASH, GPT_TERRA, GEMINI_FLASH, CLAUDE_OPUS)
+
+    /** The free brain's default: Google's Flash-Lite, the free tier with the most requests a day. */
+    const val FREE_GEMINI = "gemini-3.5-flash-lite"
 }
 
-class OpenRouterPlanner(private val modelId: String, private val apiKey: String) : Planner {
+/** Where a planner's requests go. Both speak the same OpenAI-style chat API. */
+enum class Provider(val label: String, val url: String, val warmUrl: String) {
+    OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1/chat/completions", "https://openrouter.ai/api/v1/models"),
+    /** Google AI Studio's free tier, with the user's own free key. */
+    GEMINI(
+        "Google AI Studio",
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "https://generativelanguage.googleapis.com/v1beta/openai/models",
+    ),
+}
+
+class OpenRouterPlanner(
+    private val modelId: String,
+    apiKey: String,
+    private val provider: Provider = Provider.OPENROUTER,
+    /** Only for tests: send requests here instead of the provider's address. */
+    private val urlOverride: String? = null,
+) : Planner {
+    private val apiKey = ApiKeys.clean(apiKey)
     override val name: String = modelId.substringAfter('/')
 
     private var sendsImages = true
+
+    /** Google's own key header, used when its Bearer form of the key is turned down. */
+    private var googleHeader = false
 
     private class Retryable(message: String) : Exception(message)
 
@@ -75,23 +99,29 @@ class OpenRouterPlanner(private val modelId: String, private val apiKey: String)
             .put("stream", true)
             .put("max_tokens", 400)
             .put("temperature", 0)
-            .put("provider", JSONObject().put("sort", "latency"))
-            .put("reasoning", JSONObject().put("effort", "low").put("exclude", true))
             .put(
                 "messages", JSONArray()
                     .put(JSONObject().put("role", "system").put("content", Brief.system))
                     .put(JSONObject().put("role", "user").put("content", content))
             )
+        when (provider) {
+            Provider.OPENROUTER -> body
+                .put("provider", JSONObject().put("sort", "latency"))
+                .put("reasoning", JSONObject().put("effort", "low").put("exclude", true))
+            // As little thinking as the model allows: phone steps need speed, not long reasoning.
+            Provider.GEMINI -> body.put("reasoning_effort", "minimal")
+        }
 
-        val call = http.newCall(
-            Request.Builder()
-                .url("https://openrouter.ai/api/v1/chat/completions")
-                .header("Authorization", "Bearer $apiKey")
-                .header("Accept", "text/event-stream")
-                .header("HTTP-Referer", "https://github.com/apanimelover55-cmyk/ZUBY")
+        val builder = Request.Builder()
+            .url(urlOverride ?: provider.url)
+            .header("Accept", "text/event-stream")
+        if (googleHeader) builder.header("x-goog-api-key", apiKey) else builder.header("Authorization", "Bearer $apiKey")
+        if (provider == Provider.OPENROUTER) {
+            builder.header("HTTP-Referer", "https://github.com/apanimelover55-cmyk/ZUBY")
                 .header("X-Title", "ZUBY")
-                .post(body.toString().toRequestBody("application/json".toMediaType()))
-                .build()
+        }
+        val call = http.newCall(
+            builder.post(body.toString().toRequestBody("application/json".toMediaType())).build()
         )
         val cancelHook = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
         val stream = MoveStream()
@@ -101,11 +131,27 @@ class OpenRouterPlanner(private val modelId: String, private val apiKey: String)
                     if (!response.isSuccessful) {
                         val why = reason(response.body?.string())
                         val code = response.code
+                        if (sendsImages && code == 413) {
+                            sendsImages = false
+                            throw Retryable("$name: request too large, retrying without the screenshot")
+                        }
+                        if (code == 429 && provider != Provider.OPENROUTER) {
+                            // A free tier's per-minute or daily limit: waiting a second won't help.
+                            val wait = response.header("Retry-After")?.toLongOrNull()
+                            throw PlannerException(freeLimit(provider, name, wait))
+                        }
                         if (sendsImages && (code == 400 || code == 404) && why.contains("image", ignoreCase = true)) {
                             sendsImages = false
                             throw Retryable("$name: doesn't accept screenshots, retrying with text only")
                         }
+                        if (provider == Provider.GEMINI && !googleHeader && code in listOf(400, 401, 403) &&
+                            !why.contains("image", ignoreCase = true)
+                        ) {
+                            googleHeader = true
+                            throw Retryable("$name: trying Google's own key header")
+                        }
                         if (code == 402) throw PlannerException(creditProblem(name, why))
+                        if (code == 401 || code == 403) throw PlannerException(keyProblem(provider, name, code, why))
                         if (code == 408 || code == 429 || code >= 500) throw Retryable("$name: HTTP $code $why".trim())
                         throw PlannerException("$name: HTTP $code $why".trim())
                     }
@@ -144,7 +190,7 @@ class OpenRouterPlanner(private val modelId: String, private val apiKey: String)
     override suspend fun warm() {
         try {
             withContext(Dispatchers.IO) {
-                http.newCall(Request.Builder().url("https://openrouter.ai/api/v1/models").head().build()).execute().close()
+                http.newCall(Request.Builder().url(if (urlOverride != null) urlOverride else provider.warmUrl).head().build()).execute().close()
             }
         } catch (e: CancellationException) {
             throw e
@@ -162,6 +208,16 @@ class OpenRouterPlanner(private val modelId: String, private val apiKey: String)
         }
     }
 }
+
+/** The service turned the key down. Said plainly, with where to fix it. */
+fun keyProblem(provider: Provider, model: String, code: Int, why: String): String =
+    "$model: ${provider.label} didn't accept the key (HTTP $code${if (why.isNotEmpty()) ", $why" else ""}). " +
+        "Paste the key again in ZUBY Settings."
+
+/** A free provider said no because its per-minute or daily allowance is used up. */
+fun freeLimit(provider: Provider, model: String, retryAfterSeconds: Long?): String =
+    "$model: the free ${provider.label} limit is used up for now" +
+        (retryAfterSeconds?.let { " (try again in about $it s)" } ?: " (per minute or per day)")
 
 /** OpenRouter's 402: the account's credits can't cover the request. Both models share one account. */
 fun creditProblem(model: String, why: String): String {

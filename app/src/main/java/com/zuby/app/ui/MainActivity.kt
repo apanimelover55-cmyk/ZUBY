@@ -18,12 +18,15 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.zuby.app.R
 import com.zuby.app.agent.Phase
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
 import com.zuby.app.service.SessionBus
 import com.zuby.app.service.ZubyService
+import com.zuby.app.stt.SpeechModels
+import com.zuby.app.stt.SttPrefs
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -127,7 +130,35 @@ class MainActivity : AppCompatActivity() {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
+        if (offerSpeech()) return
         start()
+    }
+
+    /**
+     * The first time Talk is tapped without the on-device speech models, offer them once.
+     * True when the offer is showing; the session starts when it's answered.
+     */
+    private fun offerSpeech(): Boolean {
+        val prefs = SttPrefs(this)
+        val mb = SpeechModels.missingMb(this, settings.language)
+        if (prefs.offered || mb == 0 || SpeechModels.downloading) return false
+        prefs.offered = true
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hear you better, on this phone?")
+            .setMessage(
+                "ZUBY can listen with free speech models that run on your phone, in English and Telugu. " +
+                    "It's a one-time download of about $mb MB, best on Wi-Fi. Until it finishes, " +
+                    "the phone's own recognizer is used. You can do this later in Settings."
+            )
+            .setPositiveButton("Download") { _, _ ->
+                SpeechModels.download(this, settings.language)
+                Toast.makeText(this, "Downloading speech models. Settings shows the progress.", Toast.LENGTH_LONG).show()
+                start()
+            }
+            .setNegativeButton("Not now") { _, _ -> start() }
+            .setCancelable(false)
+            .show()
+        return true
     }
 
     private fun start() {

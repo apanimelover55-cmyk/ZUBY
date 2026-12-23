@@ -37,6 +37,7 @@ drawable ic_settings
 drawable ic_stat_zuby
 drawable ic_voice
 drawable logo
+id assistant_rows
 id back
 id halo_inner
 id halo_outer

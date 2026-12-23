@@ -15,25 +15,39 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.zuby.app.R
 import com.zuby.app.agent.AgentStatus
+import com.zuby.app.agent.Approval
 import com.zuby.app.agent.Phase
 
 /**
- * The floating pill at the top of the screen while a session runs. It turns into an amber
- * card with a Cancel button during the countdown before a sensitive step.
+ * The floating banner at the top of the screen while a session runs. It has three looks:
+ * - a pill that says what ZUBY is doing;
+ * - an amber card that asks before a step that sends, calls, posts or deletes, with No and Send/Call/Yes;
+ * - the older amber countdown pill, for people who chose the 3-second countdown instead.
  */
 class StatusOverlay(
     private val context: Context,
     private val onStop: () -> Unit,
     private val onCancel: () -> Unit,
+    private val onApprove: () -> Unit = {},
 ) {
+    private enum class Look { PILL, COUNTDOWN, ASK }
+
     private val wm = context.getSystemService(WindowManager::class.java)
     private var root: LinearLayout? = null
+    private lateinit var row: LinearLayout
     private lateinit var icon: ImageView
     private lateinit var label: TextView
     private lateinit var detail: TextView
     private lateinit var heard: TextView
     private lateinit var button: TextView
-    private var confirming = false
+    private lateinit var card: LinearLayout
+    private lateinit var cardTitle: TextView
+    private lateinit var cardWhere: TextView
+    private lateinit var cardBody: TextView
+    private lateinit var no: TextView
+    private lateinit var yes: TextView
+    private lateinit var hint: TextView
+    private var look = Look.PILL
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
     private fun color(hex: String) = Color.parseColor(hex)
@@ -66,9 +80,9 @@ class StatusOverlay(
             textSize = 13f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             setPadding(dp(16), dp(8), dp(16), dp(8))
-            setOnClickListener { if (confirming) onCancel() else onStop() }
+            setOnClickListener { if (look == Look.COUNTDOWN) onCancel() else onStop() }
         }
-        val pill = LinearLayout(context).apply {
+        row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -78,6 +92,12 @@ class StatusOverlay(
                 marginEnd = dp(10)
             })
             addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        card = buildCard()
+        val box = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(row)
+            addView(card)
         }
         val params = WindowManager.LayoutParams(
             (context.resources.displayMetrics.widthPixels * 0.92).toInt(),
@@ -91,10 +111,40 @@ class StatusOverlay(
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = dp(34)
         }
-        wm.addView(pill, params)
-        root = pill
+        wm.addView(box, params)
+        root = box
         update(AgentStatus.listening)
         updateHeard("")
+    }
+
+    private fun buildCard(): LinearLayout {
+        cardTitle = text(17f, "#FFD54F", bold = true)
+        cardWhere = text(13f, "#E9E2C2", bold = true)
+        cardBody = text(15f, "#F2F3FA", bold = false).apply { maxLines = 4 }
+        no = cardButton()
+        yes = cardButton()
+        no.setOnClickListener { if (look == Look.ASK) onCancel() else onStop() }
+        yes.setOnClickListener { if (look == Look.ASK) onApprove() else onStop() }
+        val buttons = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(no, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(6) })
+            addView(yes, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(6) })
+        }
+        hint = text(11f, "#B3A97F", bold = false).apply { gravity = Gravity.CENTER }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+            addView(cardTitle)
+            addView(cardWhere, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(6) })
+            addView(cardBody, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(12) })
+            addView(buttons, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(16) })
+            addView(hint, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(10) })
+        }
     }
 
     fun keepScreenOn(enabled: Boolean) {
@@ -108,44 +158,93 @@ class StatusOverlay(
     }
 
     fun update(status: AgentStatus) {
-        val pill = root ?: return
-        confirming = status.phase == Phase.CONFIRMING
-        if (confirming) {
-            pill.background = shape("#F21E1A10", "#4A3D12", 22)
-            icon.visibility = View.GONE
-            label.text = (if (status.detail.startsWith("Send")) "Sending in " else "Going ahead in ") + "${status.countdown ?: 3}…"
-            label.setTextColor(color("#FFD54F"))
-            detail.setTextColor(color("#D9CFA6"))
-            button.text = "Cancel"
-            button.setTextColor(color("#1E1A10"))
-            button.background = shape("#FFD54F", null, 18)
-        } else {
-            pill.background = shape("#F214162B", "#25284A", 30)
-            icon.visibility = View.VISIBLE
-            label.text = status.label
-            label.setTextColor(
-                color(
-                    when (status.phase) {
-                        Phase.ERROR -> "#FF8A8A"
-                        Phase.DONE -> "#B6F24A"
-                        else -> "#F2F3FA"
-                    }
-                )
-            )
-            detail.setTextColor(color("#8A8DAA"))
-            button.text = "Stop"
-            button.setTextColor(color("#FF8A8A"))
-            button.background = shape("#2A1620", null, 18)
+        val box = root ?: return
+        val approval = status.approval
+        look = when {
+            approval != null -> Look.ASK
+            status.phase == Phase.CONFIRMING -> Look.COUNTDOWN
+            else -> Look.PILL
         }
+        when (look) {
+            Look.ASK -> if (approval != null) showAsk(box, approval)
+            Look.COUNTDOWN -> showCountdown(box, status)
+            Look.PILL -> showPill(box, status)
+        }
+        heard.visibility = if (look != Look.PILL || heard.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun showPill(box: LinearLayout, status: AgentStatus) {
+        box.background = shape("#F214162B", "#25284A", 30)
+        row.visibility = View.VISIBLE
+        card.visibility = View.GONE
+        icon.visibility = View.VISIBLE
+        label.text = status.label
+        label.setTextColor(
+            color(
+                when (status.phase) {
+                    Phase.ERROR -> "#FF8A8A"
+                    Phase.DONE -> "#B6F24A"
+                    else -> "#F2F3FA"
+                }
+            )
+        )
+        detail.setTextColor(color("#8A8DAA"))
         detail.text = status.detail
         detail.visibility = if (status.detail.isEmpty()) View.GONE else View.VISIBLE
-        heard.visibility = if (confirming || heard.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        button.text = "Stop"
+        button.setTextColor(color("#FF8A8A"))
+        button.background = shape("#2A1620", null, 18)
+    }
+
+    private fun showCountdown(box: LinearLayout, status: AgentStatus) {
+        box.background = shape("#F21E1A10", "#4A3D12", 22)
+        row.visibility = View.VISIBLE
+        card.visibility = View.GONE
+        icon.visibility = View.GONE
+        label.text = (if (status.detail.startsWith("Send")) "Sending in " else "Going ahead in ") + "${status.countdown ?: 3}…"
+        label.setTextColor(color("#FFD54F"))
+        detail.setTextColor(color("#D9CFA6"))
+        detail.text = status.detail
+        detail.visibility = if (status.detail.isEmpty()) View.GONE else View.VISIBLE
+        button.text = "Cancel"
+        button.setTextColor(color("#1E1A10"))
+        button.background = shape("#FFD54F", null, 18)
+    }
+
+    private fun showAsk(box: LinearLayout, a: Approval) {
+        box.background = shape("#F21E1A10", "#4A3D12", 24)
+        row.visibility = View.GONE
+        card.visibility = View.VISIBLE
+        cardTitle.text = a.title
+        cardWhere.text = a.where?.let { "TO  $it" }.orEmpty()
+        cardWhere.visibility = if (a.where == null) View.GONE else View.VISIBLE
+        val body = a.body?.let { "\u201C$it\u201D" } ?: a.warning
+        cardBody.text = body.orEmpty()
+        cardBody.setTextColor(color("#F2F3FA"))
+        cardBody.background = shape("#2A2414", null, 14)
+        cardBody.setPadding(dp(14), dp(12), dp(14), dp(12))
+        cardBody.visibility = if (body == null) View.GONE else View.VISIBLE
+        styleButton(no, "No", fill = "#2E2715", ink = "#E9E2C2", stroke = "#4A3D12")
+        styleButton(yes, a.yesLabel, fill = "#FFD54F", ink = "#1E1A10", stroke = null)
+        hint.text = "Say \u201Cyes\u201D or \u201Cno\u201D"
     }
 
     fun updateHeard(text: String) {
         if (root == null) return
         heard.text = if (text.isEmpty()) "" else "\u201C$text\u201D"
-        heard.visibility = if (text.isEmpty() || confirming) View.GONE else View.VISIBLE
+        heard.visibility = if (text.isEmpty() || look != Look.PILL) View.GONE else View.VISIBLE
+    }
+
+    private fun styleButton(view: TextView, text: String, fill: String, ink: String, stroke: String?) {
+        view.text = text
+        view.setTextColor(color(ink))
+        view.background = shape(fill, stroke, 21)
+    }
+
+    private fun cardButton() = TextView(context).apply {
+        gravity = Gravity.CENTER
+        textSize = 15f
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
     }
 
     private fun text(size: Float, hex: String, bold: Boolean) = TextView(context).apply {

@@ -26,15 +26,22 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.zuby.app.BuildConfig
 import com.zuby.app.R
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
+import com.zuby.app.model.ApiKeys
 import com.zuby.app.service.SessionBus
 import com.zuby.app.service.ZubyService
 import com.zuby.app.phone.PaymentApps
 import com.zuby.app.phone.PaymentPolicy
+import com.zuby.app.stt.SpeechModels
+import com.zuby.app.stt.SttPrefs
+import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -42,6 +49,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var secrets: SecretStore
     private lateinit var setupRows: LinearLayout
     private lateinit var modelRows: LinearLayout
+    private lateinit var assistantRows: LinearLayout
     private lateinit var helpRows: LinearLayout
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
@@ -53,9 +61,16 @@ class SettingsActivity : AppCompatActivity() {
         secrets = SecretStore(this)
         setupRows = findViewById(R.id.setup_rows)
         modelRows = findViewById(R.id.model_rows)
+        assistantRows = findViewById(R.id.assistant_rows)
         helpRows = findViewById(R.id.help_rows)
         findViewById<ImageButton>(R.id.back).setOnClickListener { finish() }
         findViewById<TextView>(R.id.version).text = "ZUBY ${BuildConfig.VERSION_NAME}"
+        // The speech download keeps going in the background; its row follows it here.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                SpeechModels.state.collect { render() }
+            }
+        }
     }
 
     override fun onResume() {
@@ -90,6 +105,7 @@ class SettingsActivity : AppCompatActivity() {
         val accessibility = Setup.accessibilityOn()
         val mic = Setup.micAllowed(this)
         val key = secrets.openRouterKey
+        val freeOn = settings.freeBrain && secrets.geminiKey.isNotBlank()
         setupRows.addView(row("Accessibility", if (accessibility) "On" else "Turn on", done = accessibility) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
@@ -97,14 +113,27 @@ class SettingsActivity : AppCompatActivity() {
         setupRows.addView(row("Microphone", if (mic) "Allowed" else "Allow", done = mic) {
             if (mic) openAppSettings() else askMic.launch(Manifest.permission.RECORD_AUDIO)
         })
-        setupRows.addView(row("OpenRouter key", if (key.isBlank()) "Add" else "Saved · sk-or-…${key.takeLast(4)}", done = key.isNotBlank()) {
+        setupRows.addView(row("OpenRouter key", when {
+            key.isBlank() -> if (freeOn) "Not needed" else "Add"
+            ApiKeys.wrongService(key, ApiKeys.Kind.OPENROUTER) -> "Check: not an OpenRouter key"
+            else -> "Saved"
+        }, done = key.isNotBlank() || freeOn) {
             editKey()
         })
+        setupRows.addView(row("Free Google AI brain", if (freeOn) "On" else "Off · free key") {
+            editFreeBrain()
+        })
+        setupRows.addView(speechRow())
 
         modelRows.removeAllViews()
         modelRows.addView(row("Main", Names.model(settings.primaryModel)) { pickModel(main = true) })
         modelRows.addView(row("Backup", Names.model(settings.fallbackModel)) { pickModel(main = false) })
         modelRows.addView(row("Speech language", Names.language(settings.language)) { pickLanguage() })
+
+        assistantRows.removeAllViews()
+        assistantRows.addView(row("Before sending or calling", if (settings.askFirst) "Ask me" else "3-second countdown") {
+            pickConfirmStyle()
+        })
 
         helpRows.removeAllViews()
         helpRows.addView(row("Session log", "For bug reports") { showLog() })
@@ -164,17 +193,127 @@ class SettingsActivity : AppCompatActivity() {
         addView(view)
     }
 
+    /** On-device speech: download the models, follow the download, or switch them on and off. */
+    private fun speechRow(): View {
+        val language = settings.language
+        val missing = SpeechModels.missingMb(this, language)
+        val state = SpeechModels.state.value
+        val value = when {
+            state is SpeechModels.State.Downloading -> "Downloading ${state.percent}%"
+            missing > 0 && state is SpeechModels.State.Failed -> "Try again · ${state.reason.take(30)}"
+            missing > 0 -> "Download · $missing MB"
+            SpeechModels.inUse(this) -> "On"
+            else -> "Off · phone recognizer"
+        }
+        val ready = missing == 0 && SpeechModels.inUse(this)
+        return row("On-device speech", value, done = ready) {
+            when {
+                SpeechModels.downloading -> MaterialAlertDialogBuilder(this)
+                    .setTitle("Stop the download?")
+                    .setPositiveButton("Stop") { _, _ -> SpeechModels.cancel() }
+                    .setNegativeButton("Keep going", null)
+                    .show()
+                missing > 0 -> offerSpeechDownload()
+                else -> {
+                    val prefs = SttPrefs(this)
+                    prefs.useModels = !prefs.useModels
+                    toast(if (prefs.useModels) "On-device speech on" else "Using the phone's recognizer")
+                    render()
+                }
+            }
+        }
+    }
+
+    private fun offerSpeechDownload() {
+        val mb = SpeechModels.missingMb(this, settings.language)
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Download on-device speech?")
+            .setMessage(
+                "ZUBY will hear you with free models that run on this phone, in English and Telugu. " +
+                    "If you also save a Google AI Studio key, Gemini hears each command too. " +
+                    "It's a one-time download of about $mb MB, best on Wi-Fi. " +
+                    "Until it finishes, the phone's own recognizer is used."
+            )
+            .setPositiveButton("Download") { _, _ ->
+                SpeechModels.download(this, settings.language)
+                render()
+            }
+            .setNegativeButton("Not now", null)
+            .show()
+    }
+
+    /** The user's own Google AI Studio key: Gemini hears commands with it, and thinks when there's no OpenRouter key. */
+    private fun editFreeBrain() {
+        val field = input("AQ.… or AIza…", password = true)
+        val on = settings.freeBrain && secrets.geminiKey.isNotBlank()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Free Google AI brain")
+            .setMessage(
+                "Get a free key at aistudio.google.com: Get API key, then Create API key, then Copy. New keys start with AQ. With this key, Gemini hears your spoken commands, which fixes most mishearing. " +
+                    "Your OpenRouter models still do the thinking; Google's free model thinks only if you have no OpenRouter key, or as the backup when you haven't chosen one. " +
+                    "On the free tier Google may use what's sent, including your voice commands and screenshots, to improve its products. " +
+                    "The key is stored encrypted on this phone." +
+                    if (secrets.geminiKey.isNotBlank()) "\n\nSaved key: ${ApiKeys.describe(secrets.geminiKey, ApiKeys.Kind.GOOGLE)}" else ""
+            )
+            .setView(padded(field))
+            .setPositiveButton("Save and turn on") { _, _ ->
+                val value = ApiKeys.clean(field.text.toString())
+                if (value.isNotEmpty()) secrets.geminiKey = value
+                if (secrets.geminiKey.isBlank()) {
+                    toast("Paste your Google AI Studio key first")
+                } else {
+                    settings.freeBrain = true
+                    toast(if (ApiKeys.kind(secrets.geminiKey) == ApiKeys.Kind.GOOGLE) "Free brain on" else "Saved, but Google AI Studio keys start with AQ. or AIza. Check you copied the whole key")
+                }
+                render()
+            }
+            .setNeutralButton(if (on) "Turn off" else "Cancel") { _, _ ->
+                settings.freeBrain = false
+                render()
+            }
+            .setNegativeButton("Remove key") { _, _ ->
+                secrets.geminiKey = ""
+                settings.freeBrain = false
+                render()
+            }
+            .show()
+    }
+
     private fun editKey() {
         val field = input("sk-or-…", password = true)
         MaterialAlertDialogBuilder(this)
             .setTitle("OpenRouter key")
-            .setMessage("Create one at openrouter.ai/keys. It's stored encrypted on this phone.")
+            .setMessage(
+                "Create one at openrouter.ai/keys. It starts with sk-or-. It's stored encrypted on this phone." +
+                    if (secrets.openRouterKey.isNotBlank()) "\n\nSaved key: ${ApiKeys.describe(secrets.openRouterKey, ApiKeys.Kind.OPENROUTER)}" else ""
+            )
             .setView(padded(field))
             .setPositiveButton("Save") { _, _ ->
-                val value = field.text.toString().trim()
-                if (value.isNotEmpty()) {
-                    secrets.openRouterKey = value
-                    toast("Key saved")
+                val value = ApiKeys.clean(field.text.toString())
+                when {
+                    value.isEmpty() -> Unit
+                    ApiKeys.kind(value) == ApiKeys.Kind.GOOGLE -> {
+                        // A Google AI Studio key belongs to the free brain, not OpenRouter.
+                        secrets.geminiKey = value
+                        settings.freeBrain = true
+                        toast("That's a Google AI Studio key, so I saved it as the free brain's key")
+                    }
+                    ApiKeys.kind(value) != ApiKeys.Kind.OPENROUTER -> {
+                        secrets.openRouterKey = value
+                        val other = ApiKeys.kind(value)
+                        toast(
+                            if (other == ApiKeys.Kind.UNKNOWN) "Saved, but OpenRouter keys start with sk-or-. Check you copied the whole key"
+                            else "Saved, but that's a ${other.label} key. OpenRouter keys start with sk-or-, from openrouter.ai/keys"
+                        )
+                    }
+                    !ApiKeys.looksWhole(value) -> {
+                        secrets.openRouterKey = value
+                        toast("Saved, but it's not the usual length. Check you copied the whole key")
+                    }
+                    else -> {
+                        secrets.openRouterKey = value
+                        toast("Key saved")
+                    }
                 }
                 render()
             }
@@ -233,6 +372,20 @@ class SettingsActivity : AppCompatActivity() {
         b.setSpan(RelativeSizeSpan(0.85f), start, b.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         b.setSpan(ForegroundColorSpan(color), start, b.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return b
+    }
+
+    private fun pickConfirmStyle() {
+        val choices = arrayOf("Ask me, and wait for my yes", "3-second countdown I can cancel")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Before sending, calling, posting or deleting")
+            .setSingleChoiceItems(choices, if (settings.askFirst) 0 else 1) { dialog, which ->
+                settings.askFirst = which == 0
+                if (SessionBus.running.value) toast("Applies from the next session")
+                dialog.dismiss()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun pickLanguage() {

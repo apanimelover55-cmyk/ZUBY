@@ -98,6 +98,9 @@ class InterruptTest {
         val phone = FakePhone().apply { cards = 4 }
         session(phone, Scripted { listOf(Move.Finish("x")) }) { pilot, logs, said ->
             pilot.onHeard("close everything", final = true)
+            // Closing every app can't be undone, so it waits for a yes.
+            waitUntil { logs.any { it.startsWith("Asking:") } }
+            pilot.onHeard("yes", final = true)
             waitUntil { logs.any { it.startsWith("Done:") } }
             assertTrue(logs.contains("Done: Closed 4 apps"))
             assertEquals("Closed 4 apps.", said.last())

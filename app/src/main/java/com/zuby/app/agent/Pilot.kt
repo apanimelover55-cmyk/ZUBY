@@ -13,6 +13,7 @@ import com.zuby.app.model.Screen
 import com.zuby.app.phone.PhoneControl
 import com.zuby.app.phone.PhoneException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -21,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Flies the phone for the user. Speech arrives through [onHeard]; each goal becomes a mission
@@ -38,8 +40,12 @@ class Pilot(
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     /** Says something out loud: answers and short notes on what it's doing. */
     private val speak: (String) -> Unit = {},
+    /** Ask for a spoken or tapped yes before a sensitive step, instead of the 3-second countdown. */
+    private val askFirst: Boolean = true,
+    private val askTimeoutMs: Long = ASK_TIMEOUT_MS,
 ) {
     companion object {
+        const val ASK_TIMEOUT_MS = 30_000L
         const val MAX_ROUNDS = 20
         /** Rounds in a row where the screen didn't change at all before the mission gives up. */
         const val MAX_STUCK_ROUNDS = 3
@@ -100,6 +106,8 @@ class Pilot(
         /** What was done, in words, for the "earlier" summary. */
         val steps = mutableListOf<String>()
         var typed: String? = null
+        /** The package where [typed] was typed: a Send button elsewhere doesn't send it. */
+        var typedIn: String? = null
         var opened: String? = null
         /** The user asked about ZUBY's own work: moves other than reply and finish are skipped. */
         var askOnly = false
@@ -131,6 +139,9 @@ class Pilot(
     private var runToken = 0
     private var running: Int? = null
     private var countingDown = false
+    /** Set while a sensitive step waits for the user's yes or no. */
+    private var asking: CompletableDeferred<Boolean>? = null
+    private var asked: Approval? = null
     private var lastStatus: AgentStatus? = null
     private var linger: Job? = null
     private val speechTick = MutableStateFlow(0L)
@@ -189,13 +200,19 @@ class Pilot(
     // ---- speech in ----
 
     fun onHeard(text: String, final: Boolean, alsoHeard: List<String> = emptyList()) {
-        val heard = text.trim()
+        val heard = if (final) shortCommand(text.trim()) else text.trim()
         if (final) nextAlso = alsoHeard.filter { !Words.same(it, heard) }.take(3)
         if (final && !speaksTelugu && !toldNoTelugu && Telugu.has(heard)) {
             toldNoTelugu = true
             say("This phone has no Telugu voice, so I'll answer in English.")
         }
-        if (countingDown) abandonCountdown()
+        if (asking != null) {
+            // Only a whole sentence answers: "yes" can't be judged from its first sound.
+            if (!final || heard.isEmpty()) return
+            if (answerAsk(heard, typed = false)) return
+        } else if (countingDown) {
+            abandonCountdown()
+        }
         linger?.cancel()
         linger = null
         val bound = live?.takeIf { it === mission && !it.cancelled }
@@ -256,6 +273,49 @@ class Pilot(
         tick()
     }
 
+    /**
+     * A lone word the speech model got wrong: taken as the short command it sounds like, when
+     * the word means nothing here (not a command, not a yes or no, not an app on the phone).
+     */
+    private fun shortCommand(heard: String): String {
+        val expected = ShortWords.expected(asking = asking != null, paused = false)
+        val apps = appList.orEmpty()
+        val meant = ShortWords.soundsLike(heard, expected) { word ->
+            QuickCommand.match(word) != null || Consent.parse(word) != null ||
+                (apps.isNotEmpty() && AppMatch.find(word, apps) is AppMatch.Result.Found)
+        } ?: return heard
+        log("Heard \u201C$heard\u201D as one unclear word, taken as \u201C$meant\u201D")
+        return meant
+    }
+
+    /**
+     * The user answered a step that waits for their yes. True when the sentence was the answer;
+     * false when it was something else, which drops the step and is handled as a new request.
+     */
+    private fun answerAsk(heard: String, typed: Boolean): Boolean {
+        val waiting = asking ?: return false
+        when (Consent.parse(heard)) {
+            Consent.Answer.YES -> {
+                // The question never holds a yes word, so this only catches a garbled echo of it.
+                if (!typed && Echo.isEcho(heard, lastSaid)) {
+                    log("Ignored, it sounded like my own voice: $heard")
+                    return true
+                }
+                log("${if (typed) "Typed" else "Heard"}: $heard (yes)")
+                waiting.complete(true)
+            }
+            Consent.Answer.NO -> {
+                log("${if (typed) "Typed" else "Heard"}: $heard (no)")
+                waiting.complete(false)
+            }
+            null -> {
+                abandonCountdown()
+                return false
+            }
+        }
+        return true
+    }
+
     private fun heardLine(text: String) {
         log("Heard: $text")
         onStep("Heard", text)
@@ -310,7 +370,7 @@ class Pilot(
 
     /** The microphone heard a voice start. Nothing new is tapped until it's clear what was said. */
     fun onVoice() {
-        if (running == null || countingDown || live != null || hush.value) return
+        if (running == null || countingDown || asking != null || live != null || hush.value) return
         if (now() < noiseQuietUntil) return
         hushNow(VOICE_GRACE_MS)
     }
@@ -361,7 +421,16 @@ class Pilot(
     }
 
     fun cancelCountdown() {
-        if (countingDown) halt("Cancelled")
+        if (asking != null) {
+            abandonCountdown()
+        } else if (countingDown) {
+            halt("Cancelled")
+        }
+    }
+
+    /** Called when the user taps Yes/Send/Call on the confirmation card. */
+    fun approve() {
+        asking?.complete(true)
     }
 
     fun stop() = halt("Stopped")
@@ -407,6 +476,7 @@ class Pilot(
 
     private fun start(m: Mission) {
         holdOn = false
+        asking?.complete(false)
         release()
         val token = ++runToken
         running = token
@@ -425,6 +495,7 @@ class Pilot(
     private fun halt(title: String) {
         mission?.cancelled = true
         holdOn = false
+        asking?.complete(false)
         release()
         linger?.cancel()
         live = null
@@ -439,6 +510,8 @@ class Pilot(
     }
 
     private fun abandonCountdown() {
+        asking = null
+        asked = null
         countingDown = false
         running = null
         mission?.endedAt = now()
@@ -558,14 +631,14 @@ class Pilot(
             val clear = RecentsScreen.clearAll(recents)
             if (clear != null) {
                 val tap = Move.Tap(clear.id)
-                Guard.check(tap, recents)?.let { countdown(it) }
+                Guard.review(tap, recents)?.let { confirm(it) }
                 phone.perform(tap, recents)
                 result = "Closed all apps"
                 phone.waitQuiet()
             } else {
                 log("No Clear all button on the recent apps screen. It showed: ${RecentsScreen.describe(recents)}")
                 // Some phones have no button that the screen reader can see: swipe the cards away one by one.
-                countdown("Close all recent apps")
+                confirm(Approval(Risk.DESTROY, "Close all recent apps", app = "Recent apps"))
                 val closed = phone.dismissRecentCards(selfPkg, MAX_CARDS)
                 log("Swiped away $closed app cards")
                 if (closed > 0) result = "Closed $closed apps"
@@ -579,6 +652,9 @@ class Pilot(
             show(AgentStatus(Phase.DONE, "Done", result))
         } catch (e: CancellationException) {
             throw e
+        } catch (e: Declined) {
+            say(if (e.timedOut) "No answer, so I left them open." else "Okay, I left them open.")
+            show(AgentStatus(Phase.DONE, "Left open"))
         } catch (e: Exception) {
             show(AgentStatus(Phase.ERROR, "Couldn't do that", e.message ?: ""))
         }
@@ -641,9 +717,22 @@ class Pilot(
             log("Your turn: ${e.message}")
             onStep("Your turn", e.message ?: "")
             show(AgentStatus(Phase.DONE, "Your turn", e.message ?: ""))
+        } catch (e: Declined) {
+            val what = e.approval.summary
+            m.problem = if (e.timedOut) "no answer to: $what" else "the user said no to: $what"
+            // After a no, the next sentence is taken as a fix to this task ("send it to Ravi instead").
+            m.waitingFix = !e.timedOut
+            say(if (e.timedOut) "No answer, so I didn't do it." else "Okay, I didn't do it.")
+            log("Not done: $what")
+            onStep("Not done", what)
+            show(AgentStatus(Phase.DONE, if (e.timedOut) "No answer" else "Not done", what))
         } catch (e: Halt) {
-            say(if (e.title == "Gave up") "I couldn't get that done, so I stopped. Tell me another way to try." else e.message ?: "")
-            fail(m, e.title, e.message ?: "")
+            if (e.title == "Cancelled") {
+                show(AgentStatus(Phase.DONE, "Cancelled"))
+            } else {
+                say(if (e.title == "Gave up") "I couldn't get that done, so I stopped. Tell me another way to try." else e.message ?: "")
+                fail(m, e.title, e.message ?: "")
+            }
         } catch (e: PlannerException) {
             say(if (e.message?.contains("credits") == true) "Your OpenRouter credits are too low, so I can't think right now." else "I couldn't reach the AI just now.")
             fail(m, "Model problem", e.message ?: "")
@@ -959,7 +1048,8 @@ class Pilot(
             log("Refused: ${MoveCodec.encode(move)} did nothing twice")
             return false
         }
-        Guard.check(move, screen)?.let { countdown(it) }
+        val typedHere = m.typed?.takeIf { m.typedIn == screen.pkg }
+        Guard.review(move, screen, typedHere)?.let { confirm(it) }
         if (budget.moves >= MAX_MOVES) throw Halt("Gave up", "Stopped after $MAX_MOVES moves")
         budget.moves++
         show(AgentStatus(Phase.ACTING, move.label, m.hearing))
@@ -968,7 +1058,10 @@ class Pilot(
             phone.perform(move, screen)
             remember(m, move, "ok$what")
             when (move) {
-                is Move.Type -> m.typed = move.text
+                is Move.Type -> {
+                    m.typed = move.text
+                    m.typedIn = screen.pkg
+                }
                 is Move.Search -> {
                     m.typed = move.query
                     m.opened = move.app
@@ -1001,6 +1094,37 @@ class Pilot(
 
     private fun remember(m: Mission, move: Move, outcome: String) {
         if (mission === m && !m.cancelled) m.history.add(move to outcome)
+    }
+
+    /** A step that sends, calls, pays or deletes runs only after the user's yes (or the countdown, if they chose it). */
+    private suspend fun confirm(approval: Approval) {
+        if (!askFirst) {
+            countdown(approval.summary)
+            return
+        }
+        when (ask(approval, askTimeoutMs)) {
+            true -> log("You said yes: ${approval.summary}")
+            false -> throw Declined(approval, timedOut = false)
+            null -> throw Declined(approval, timedOut = true)
+        }
+    }
+
+    /** Shows the card and says the question, and waits. True for yes, false for no, null when nobody answered. */
+    private suspend fun ask(approval: Approval, timeoutMs: Long): Boolean? {
+        val answer = CompletableDeferred<Boolean>()
+        asking = answer
+        asked = approval
+        say(approval.question)
+        log("Asking: ${approval.summary}")
+        show(AgentStatus(Phase.CONFIRMING, approval.title, approval.where.orEmpty(), approval = approval))
+        return try {
+            withTimeoutOrNull(timeoutMs) { answer.await() }
+        } finally {
+            if (asking === answer) {
+                asking = null
+                asked = null
+            }
+        }
     }
 
     private suspend fun countdown(what: String) {

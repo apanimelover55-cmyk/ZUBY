@@ -20,13 +20,21 @@ import com.zuby.app.agent.AppMatch
 import com.zuby.app.agent.Hearing
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
+import com.zuby.app.model.ApiKeys
 import com.zuby.app.model.BackedUpPlanner
+import com.zuby.app.model.Brains
 import com.zuby.app.model.OpenRouterPlanner
+import com.zuby.app.model.Provider
 import com.zuby.app.phone.AccessibilityPhone
 import com.zuby.app.phone.PaymentApps
 import com.zuby.app.phone.PaymentPolicy
 import android.view.accessibility.AccessibilityWindowInfo
+import com.zuby.app.speech.Listening
 import com.zuby.app.speech.SpeechListener
+import com.zuby.app.stt.core.GeminiEar
+import com.zuby.app.stt.ModelListener
+import com.zuby.app.stt.SpeechModels
+import com.zuby.app.stt.SttEngine
 import com.zuby.app.ui.MainActivity
 import com.zuby.app.ui.StatusOverlay
 import kotlinx.coroutines.CoroutineScope
@@ -60,7 +68,7 @@ class ZubyService : AccessibilityService() {
     private lateinit var payments: PaymentPolicy
     private var disabling = false
     private var phone: AccessibilityPhone? = null
-    private var speech: SpeechListener? = null
+    private var speech: Listening? = null
     private var speaker: Speaker? = null
     private var knownApps: List<AppMatch.App> = emptyList()
     private var overlay: StatusOverlay? = null
@@ -143,18 +151,35 @@ class ZubyService : AccessibilityService() {
             return "Close excluded apps before starting ZUBY"
         }
         val hands = AccessibilityPhone(this, payments, ::stopSession, ::turnOffAccess)
-        val key = SecretStore(this).openRouterKey
-        if (key.isBlank()) return "Add your OpenRouter API key first"
+        val secrets = SecretStore(this)
         val settings = AppSettings(this)
-        val main = OpenRouterPlanner(settings.primaryModel, key)
-        val backupId = settings.fallbackModel
-        val backup = if (backupId.isBlank() || backupId == settings.primaryModel) null else OpenRouterPlanner(backupId, key)
+        // A Google AI Studio key pasted where the OpenRouter key goes: use it as the free brain's key.
+        if (ApiKeys.kind(secrets.openRouterKey) == ApiKeys.Kind.GOOGLE) {
+            if (secrets.geminiKey.isBlank()) secrets.geminiKey = secrets.openRouterKey
+            secrets.openRouterKey = ""
+            settings.freeBrain = true
+            SessionBus.add("The OpenRouter key was a Google AI Studio key, so it's now the free brain's key")
+        }
+        val key = secrets.openRouterKey
+        val freeKey = if (settings.freeBrain) secrets.geminiKey else ""
+        if (key.isBlank() && freeKey.isBlank()) {
+            return "Add an AI key in Settings first: OpenRouter, or a free Google AI Studio key"
+        }
+        val brains = Brains.pick(key, freeKey, settings.primaryModel, settings.fallbackModel, settings.freeBrainModel)!!
+        fun brain(b: Brains.Brain) = OpenRouterPlanner(b.model, if (b.provider == Provider.GEMINI) freeKey else key, b.provider)
+        val main = brain(brains.main)
+        val backup = brains.backup?.let(::brain)
 
         startForegroundNotice()
 
         val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = sessionScope
-        val statusOverlay = StatusOverlay(this, onStop = { pilot?.stop() }, onCancel = { pilot?.cancelCountdown() })
+        val statusOverlay = StatusOverlay(
+            this,
+            onStop = { pilot?.stop() },
+            onCancel = { pilot?.cancelCountdown() },
+            onApprove = { pilot?.approve() },
+        )
         overlay = statusOverlay
         statusOverlay.show()
 
@@ -182,6 +207,7 @@ class ZubyService : AccessibilityService() {
             selfPkg = packageName,
             onStep = { what, detail -> SessionBus.step(what, detail) },
             speak = { text -> voice.say(text) },
+            askFirst = settings.askFirst,
         )
         pilot = agent
 
@@ -191,7 +217,7 @@ class ZubyService : AccessibilityService() {
             statusOverlay.keepScreenOn(true)
         }
 
-        val listener = SpeechListener(
+        fun phoneListener(): SpeechListener = SpeechListener(
             context = this,
             language = settings.language,
             onPartial = { text ->
@@ -228,11 +254,80 @@ class ZubyService : AccessibilityService() {
             },
             onSpeechEnd = { activity.speechEnded(SystemClock.elapsedRealtime()) },
         )
+
+        val onPartialWords = { text: String ->
+            heardSpeech()
+            SessionBus.heard.value = text
+            statusOverlay.updateHeard(text)
+            agent.onHeard(text, final = false)
+        }
+        val useModels = SpeechModels.inUse(this)
+        SessionBus.add(
+            if (useModels) {
+                "Listening with the on-device speech models: " +
+                    listOfNotNull(SttEngine.englishEntry(this)?.label, SttEngine.teluguEntry(this)?.label).joinToString(" and ")
+            } else {
+                "Listening with the phone's recognizer. Download the on-device speech models in Settings to use them instead"
+            }
+        )
+        // With a Google AI Studio key, Gemini hears each command too: the on-device model alone gets
+        // accents and words like "biryani" wrong. The recording goes to Google with the key.
+        val ear = freeKey.takeIf { it.isNotBlank() }?.let { GeminiEar(it) }
+        if (useModels) {
+            SessionBus.add(
+                if (ear != null) "Gemini hears each command too (your Google key; commands are sent to Google)"
+                else "Only the on-device model hears you. Add a free Google AI Studio key in Settings so Gemini hears you better"
+            )
+        }
+        val listener: Listening = if (useModels) ModelListener(
+            context = this,
+            language = settings.language,
+            ear = ear,
+            englishOnly = settings.language == "en-IN",
+            onPartial = onPartialWords,
+            onFinal = { text, others ->
+                if (text.isNotBlank()) {
+                    heardSpeech()
+                    SessionBus.heard.value = text
+                    statusOverlay.updateHeard(text)
+                }
+                agent.onHeard(text, final = true, alsoHeard = others)
+            },
+            onProblem = { problem ->
+                SessionBus.add(problem)
+                statusOverlay.update(AgentStatus(com.zuby.app.agent.Phase.ERROR, "Speech", problem))
+            },
+            onNote = { note -> SessionBus.add(note) },
+            onBargeIn = {
+                voice.quiet()
+                SessionBus.add("You spoke over me, so I stopped talking")
+            },
+            onVoice = {
+                val audio = getSystemService(AudioManager::class.java)
+                if (audio?.isMusicActive != true) {
+                    heardSpeech()
+                    agent.onVoice()
+                }
+            },
+            onSpeechEnd = { activity.speechEnded(SystemClock.elapsedRealtime()) },
+            onGiveUp = { reason ->
+                // The models can't be used right now: carry on with the phone's recognizer.
+                SessionBus.add("$reason, so I'm listening with the phone's recognizer instead")
+                if (scope === sessionScope) {
+                    speech?.stop()
+                    val fallback = phoneListener()
+                    speech = fallback
+                    fallback.bias = Hearing.biasing(knownApps)
+                    fallback.start()
+                }
+            },
+        ) else phoneListener()
         speech = listener
         listener.start()
         sessionScope.launch {
             knownApps = hands.installedApps()
-            listener.bias = Hearing.biasing(knownApps)
+            speech?.bias = Hearing.biasing(knownApps)
+            (speech as? ModelListener)?.apps = knownApps.map { it.label }
         }
 
         SessionBus.timeline.value = emptyList()

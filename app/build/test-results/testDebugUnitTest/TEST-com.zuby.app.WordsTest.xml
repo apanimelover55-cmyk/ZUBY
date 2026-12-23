@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.WordsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:57:24" hostname="archlinux" time="0.012">
+<testsuite name="com.zuby.app.WordsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:06:44" hostname="archlinux" time="0.013">
   <properties/>
   <testcase name="repliesAreShortAndHaveNoDashes" classname="com.zuby.app.WordsTest" time="0.001"/>
   <testcase name="statusAnswersSayWhatWasSearched" classname="com.zuby.app.WordsTest" time="0.001"/>
   <testcase name="appNamesThatSpeechGetsWrongStillMatch" classname="com.zuby.app.WordsTest" time="0.001"/>
   <testcase name="plainOpenAndSearchSkipTheModel" classname="com.zuby.app.WordsTest" time="0.001"/>
-  <testcase name="theBriefMarksTheLatestSentenceAppsAndEarlierTasks" classname="com.zuby.app.WordsTest" time="0.0"/>
-  <testcase name="theModelIsShownTheNearestApps" classname="com.zuby.app.WordsTest" time="0.004"/>
-  <testcase name="politeAndLongerStatusQuestionsAreRecognised" classname="com.zuby.app.WordsTest" time="0.0"/>
+  <testcase name="theBriefMarksTheLatestSentenceAppsAndEarlierTasks" classname="com.zuby.app.WordsTest" time="0.001"/>
+  <testcase name="theModelIsShownTheNearestApps" classname="com.zuby.app.WordsTest" time="0.001"/>
+  <testcase name="politeAndLongerStatusQuestionsAreRecognised" classname="com.zuby.app.WordsTest" time="0.001"/>
   <testcase name="aQuestionEndingInForIsComplete" classname="com.zuby.app.WordsTest" time="0.001"/>
   <testcase name="unknownOrUnclearAppNamesAreNotGuessed" classname="com.zuby.app.WordsTest" time="0.001"/>
-  <testcase name="searchMovesRoundTrip" classname="com.zuby.app.WordsTest" time="0.0"/>
-  <testcase name="interruptionsAndClosingAreQuickCommands" classname="com.zuby.app.WordsTest" time="0.001"/>
+  <testcase name="searchMovesRoundTrip" classname="com.zuby.app.WordsTest" time="0.001"/>
+  <testcase name="interruptionsAndClosingAreQuickCommands" classname="com.zuby.app.WordsTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

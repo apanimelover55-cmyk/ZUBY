@@ -3,9 +3,10 @@ package com.zuby.app.model
 enum class Dir { UP, DOWN, LEFT, RIGHT }
 
 sealed interface Move {
-    data class Tap(val id: Int, val sensitive: Boolean = false) : Move
-    data class TapAt(val gx: Int, val gy: Int, val sensitive: Boolean = false) : Move
-    data class Type(val text: String, val submit: Boolean = false, val sensitive: Boolean = false) : Move
+    /** [to] is who a sensitive move reaches, as the model read it from the screen. It is only shown to the user. */
+    data class Tap(val id: Int, val sensitive: Boolean = false, val to: String? = null) : Move
+    data class TapAt(val gx: Int, val gy: Int, val sensitive: Boolean = false, val to: String? = null) : Move
+    data class Type(val text: String, val submit: Boolean = false, val sensitive: Boolean = false, val to: String? = null) : Move
     data class Scroll(val dir: Dir) : Move
     data class Launch(val app: String) : Move
     /** Open an app straight on its search results, for apps that support a search link. */
@@ -27,6 +28,15 @@ sealed interface Move {
             is Type -> sensitive
             else -> false
         }
+
+    /** Who a sensitive move reaches, when the model said so. */
+    val recipient: String?
+        get() = when (this) {
+            is Tap -> to
+            is TapAt -> to
+            is Type -> to
+            else -> null
+        }?.trim()?.takeIf { it.isNotEmpty() }?.take(40)
 
     val label: String
         get() = when (this) {
