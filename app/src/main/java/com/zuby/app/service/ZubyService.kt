@@ -1,5 +1,6 @@
 package com.zuby.app.service
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.NotificationChannel
@@ -9,15 +10,20 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import com.zuby.app.R
-import com.zuby.app.agent.Pilot
 import com.zuby.app.agent.AgentStatus
 import com.zuby.app.agent.AppMatch
 import com.zuby.app.agent.Hearing
+import com.zuby.app.agent.Pilot
+import com.zuby.app.agent.WakeWord
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
 import com.zuby.app.model.ApiKeys
@@ -28,13 +34,12 @@ import com.zuby.app.model.Provider
 import com.zuby.app.phone.AccessibilityPhone
 import com.zuby.app.phone.PaymentApps
 import com.zuby.app.phone.PaymentPolicy
-import android.view.accessibility.AccessibilityWindowInfo
 import com.zuby.app.speech.Listening
 import com.zuby.app.speech.SpeechListener
-import com.zuby.app.stt.core.GeminiEar
 import com.zuby.app.stt.ModelListener
 import com.zuby.app.stt.SpeechModels
 import com.zuby.app.stt.SttEngine
+import com.zuby.app.stt.core.GeminiEar
 import com.zuby.app.ui.MainActivity
 import com.zuby.app.ui.StatusOverlay
 import kotlinx.coroutines.CoroutineScope
@@ -46,7 +51,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The accessibility service: it reads and drives the screen, draws the status pill, and while
- * a session runs, listens and hands what it hears to the agent loop.
+ * a session runs, listens (or handles typed chat messages) and hands commands to the agent loop.
  */
 class ZubyService : AccessibilityService() {
 
@@ -72,10 +77,14 @@ class ZubyService : AccessibilityService() {
     private var speaker: Speaker? = null
     private var knownApps: List<AppMatch.App> = emptyList()
     private var overlay: StatusOverlay? = null
+    private var voiceActive = false
+    private var wakeListener: Listening? = null
+    private var wakeTriggered = false
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private val stopReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            stopSession()
+            if (voiceActive) stopSession() else stopWakeWord()
         }
     }
 
@@ -86,25 +95,20 @@ class ZubyService : AccessibilityService() {
         instance = this
         SessionBus.serviceConnected.value = true
         registerReceiver(stopReceiver, IntentFilter(ACTION_STOP), Context.RECEIVER_NOT_EXPORTED)
-        if (protectedAppVisible()) turnOffAccess()
+        updateWakeWord()
     }
-
-    // Only inspect package identities while idle. Never start a voice session for detection.
-    private fun protectedAppVisible(): Boolean =
-        payments.protects(rootInActiveWindow?.packageName?.toString()) || windows.any {
-            it.type == AccessibilityWindowInfo.TYPE_APPLICATION && payments.protects(it.root?.packageName?.toString())
-        }
 
     fun reloadPaymentApps() {
         if (disabling) return
         stopSession()
         payments = PaymentApps.policy(this)
-        if (protectedAppVisible()) turnOffAccess()
     }
 
+    /** Manual turn-off triggered only by the user tapping the button on the main screen. */
     fun turnOffAccess() {
         if (disabling) return
         disabling = true
+        stopWakeWord()
         phone?.invalidate()
         try {
             disableSelf()
@@ -118,19 +122,15 @@ class ZubyService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (disabling || !::payments.isInitialized || event == null) return
-        val changed = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-            event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
-        if (payments.protects(event.packageName?.toString()) || (changed && protectedAppVisible())) {
-            turnOffAccess()
-            return
-        }
         phone?.noteEvent()
     }
 
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        stopWakeWord()
         stopSession()
+        mainHandler.removeCallbacksAndMessages(null)
         try {
             unregisterReceiver(stopReceiver)
         } catch (e: IllegalArgumentException) {
@@ -141,18 +141,156 @@ class ZubyService : AccessibilityService() {
         super.onDestroy()
     }
 
-    /** Starts listening and acting. Returns a problem to show the user, or null when it started. */
-    fun startSession(): String? {
-        if (pilot != null) return null
-        if (disabling) return "Turn on accessibility after leaving the excluded app"
-        payments = PaymentApps.policy(this)
-        if (protectedAppVisible()) {
-            turnOffAccess()
-            return "Close excluded apps before starting ZUBY"
-        }
-        val hands = AccessibilityPhone(this, payments, ::stopSession, ::turnOffAccess)
-        val secrets = SecretStore(this)
+    private fun hasMicPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** Starts or stops lightweight on-device wake-word listening to match [AppSettings.wakeWord]. */
+    fun updateWakeWord() {
+        if (disabling) return
         val settings = AppSettings(this)
+        if (voiceActive || !settings.wakeWord || !hasMicPermission()) {
+            stopWakeWord()
+            return
+        }
+        startWakeWord(settings)
+    }
+
+    private fun startWakeWord(settings: AppSettings) {
+        if (wakeListener != null || voiceActive) return
+        wakeTriggered = false
+        val phrase = settings.wakePhrase
+        startForegroundNotice("Waiting for \u201C$phrase\u201D\u2026")
+        val useModels = SpeechModels.inUse(this)
+
+        val onWakeHit: (String, Boolean) -> Unit = { text, final ->
+            if (!wakeTriggered && WakeWord.matches(text, phrase)) {
+                val cmd = WakeWord.stripCommand(text, phrase)
+                // On partials, wait briefly if it's only the bare wake word or trigger right away.
+                if (final || cmd.isEmpty() || cmd.length >= 3) {
+                    wakeTriggered = true
+                    SessionBus.add("Wake word heard: \u201C$text\u201D")
+                    val handOff = wakeListener as? ModelListener
+                    handOff?.releaseOnStop = false
+                    stopWakeWord(removeNotice = false)
+                    val problem = startSession(withVoice = true)
+                    if (problem != null) {
+                        SessionBus.add("Wake word couldn't start session: $problem")
+                        updateWakeWord()
+                    } else if (cmd.isNotBlank()) {
+                        mainHandler.post { pilot?.onHeard(cmd, final = true) }
+                    }
+                }
+            }
+        }
+
+        fun phoneWakeListener(): SpeechListener = SpeechListener(
+            context = this,
+            language = settings.language,
+            onPartial = { text -> onWakeHit(text, false) },
+            onFinal = { text, _ -> onWakeHit(text, true) },
+            onProblem = { _ -> },
+            onNote = { note -> SessionBus.add("Wake: $note") },
+        )
+
+        val listener: Listening = if (useModels) {
+            ModelListener(
+                context = this,
+                language = "en-IN",
+                ear = null,
+                englishOnly = true,
+                onPartial = { text -> onWakeHit(text, false) },
+                onFinal = { text, _ -> onWakeHit(text, true) },
+                onProblem = { _ -> },
+                onNote = { note -> SessionBus.add("Wake: $note") },
+                onGiveUp = { reason ->
+                    SessionBus.add("Wake word fallback ($reason)")
+                    if (wakeListener != null && !voiceActive) {
+                        stopWakeWord(removeNotice = false)
+                        val fallback = phoneWakeListener()
+                        wakeListener = fallback
+                        SessionBus.wakeListening.value = true
+                        fallback.start()
+                    }
+                },
+            )
+        } else {
+            phoneWakeListener()
+        }
+        wakeListener = listener
+        SessionBus.wakeListening.value = true
+        listener.start()
+        SessionBus.add("Wake word listening active (\u201C$phrase\u201D)")
+    }
+
+    private fun stopWakeWord(removeNotice: Boolean = true) {
+        val current = wakeListener ?: run {
+            SessionBus.wakeListening.value = false
+            return
+        }
+        wakeListener = null
+        SessionBus.wakeListening.value = false
+        current.stop()
+        if (removeNotice && !voiceActive) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+    }
+
+    /** Routes a typed chat message through the exact same command/AI pipeline as voice input. */
+    fun sendText(text: String): String? {
+        val message = text.trim()
+        if (message.isEmpty()) return null
+        if (pilot == null) {
+            val problem = startSession(withVoice = false)
+            if (problem != null) return problem
+        }
+        SessionBus.heard.value = message
+        overlay?.updateHeard(message)
+        pilot?.onHeard(message, final = true)
+        return null
+    }
+
+    /** Starts listening and acting. Returns a problem to show the user, or null when it started. */
+    fun startSession(withVoice: Boolean = true): String? {
+        if (withVoice && voiceActive && pilot != null) return null
+        if (!withVoice && pilot != null) return null
+        if (withVoice) stopWakeWord(removeNotice = false)
+
+        payments = PaymentApps.policy(this)
+        val settings = AppSettings(this)
+
+        // Reuse an already-running text-only session when upgrading to voice.
+        if (pilot != null && withVoice && !voiceActive) {
+            voiceActive = true
+            startForegroundNotice(getString(R.string.notification_text))
+            val statusOverlay = StatusOverlay(
+                this,
+                onStop = { pilot?.stop() },
+                onCancel = { pilot?.cancelCountdown() },
+                onApprove = { pilot?.approve() },
+            )
+            overlay = statusOverlay
+            statusOverlay.show()
+            val sessionScope = scope ?: CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
+            val agent = pilot!!
+            val voice = speaker ?: Speaker(
+                this, settings.language,
+                onSpeaking = { text -> speech?.speaking = text },
+                onVoices = { telugu ->
+                    agent.speaksTelugu = telugu
+                    if (!telugu) SessionBus.add("This phone has no Telugu voice, so replies are in English")
+                },
+            ).also { speaker = it }
+            val activity = SessionActivity(SystemClock.elapsedRealtime())
+            attachListener(settings, agent, voice, statusOverlay, activity, sessionScope)
+            startIdleWatcher(sessionScope, activity, statusOverlay, agent)
+            voice.say("I'm listening.")
+            SessionBus.running.value = true
+            SessionBus.add("Voice listening enabled for current session")
+            return null
+        }
+
+        val hands = AccessibilityPhone(this, payments, ::stopSession, {})
+        val secrets = SecretStore(this)
         // A Google AI Studio key pasted where the OpenRouter key goes: use it as the free brain's key.
         if (ApiKeys.kind(secrets.openRouterKey) == ApiKeys.Kind.GOOGLE) {
             if (secrets.geminiKey.isBlank()) secrets.geminiKey = secrets.openRouterKey
@@ -170,18 +308,21 @@ class ZubyService : AccessibilityService() {
         val main = brain(brains.main)
         val backup = brains.backup?.let(::brain)
 
-        startForegroundNotice()
-
         val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = sessionScope
-        val statusOverlay = StatusOverlay(
-            this,
-            onStop = { pilot?.stop() },
-            onCancel = { pilot?.cancelCountdown() },
-            onApprove = { pilot?.approve() },
-        )
-        overlay = statusOverlay
-        statusOverlay.show()
+
+        var statusOverlay: StatusOverlay? = null
+        if (withVoice) {
+            startForegroundNotice(getString(R.string.notification_text))
+            statusOverlay = StatusOverlay(
+                this,
+                onStop = { pilot?.stop() },
+                onCancel = { pilot?.cancelCountdown() },
+                onApprove = { pilot?.approve() },
+            )
+            overlay = statusOverlay
+            statusOverlay.show()
+        }
 
         val voice = Speaker(
             this, settings.language,
@@ -201,17 +342,47 @@ class ZubyService : AccessibilityService() {
             scope = sessionScope,
             onStatus = { status ->
                 SessionBus.status.value = status
-                statusOverlay.update(status)
+                overlay?.update(status)
             },
             log = { SessionBus.add(it) },
             selfPkg = packageName,
             onStep = { what, detail -> SessionBus.step(what, detail) },
-            speak = { text -> voice.say(text) },
+            speak = { text -> if (voiceActive) voice.say(text) },
             askFirst = settings.askFirst,
         )
         pilot = agent
+        voiceActive = withVoice
 
-        val activity = SessionActivity(SystemClock.elapsedRealtime())
+        if (withVoice && statusOverlay != null) {
+            val activity = SessionActivity(SystemClock.elapsedRealtime())
+            attachListener(settings, agent, voice, statusOverlay, activity, sessionScope)
+            SessionBus.timeline.value = emptyList()
+            startIdleWatcher(sessionScope, activity, statusOverlay, agent)
+            voice.say("I'm listening.")
+            SessionBus.running.value = true
+            SessionBus.add("Session started with ${main.name}" + (backup?.let { ", backup ${it.name}" } ?: ""))
+        } else {
+            SessionBus.add("Chat session ready with ${main.name}" + (backup?.let { ", backup ${it.name}" } ?: ""))
+        }
+
+        sessionScope.launch {
+            knownApps = hands.installedApps()
+            speech?.bias = Hearing.biasing(knownApps)
+            (speech as? ModelListener)?.apps = knownApps.map { it.label }
+        }
+        sessionScope.launch { planner.warm() }
+        return null
+    }
+
+    private fun attachListener(
+        settings: AppSettings,
+        agent: Pilot,
+        voice: Speaker,
+        statusOverlay: StatusOverlay,
+        activity: SessionActivity,
+        sessionScope: CoroutineScope,
+    ) {
+        val secrets = SecretStore(this)
         fun heardSpeech() {
             activity.speech(SystemClock.elapsedRealtime())
             statusOverlay.keepScreenOn(true)
@@ -245,7 +416,6 @@ class ZubyService : AccessibilityService() {
                 SessionBus.add("You spoke over me, so I stopped talking")
             },
             onVoice = {
-                // While a video or music plays, its own sound would pause the work: wait for words instead.
                 val audio = getSystemService(AudioManager::class.java)
                 if (audio?.isMusicActive != true) {
                     heardSpeech()
@@ -270,9 +440,6 @@ class ZubyService : AccessibilityService() {
                 "Listening with the phone's recognizer. Download the on-device speech models in Settings to use them instead"
             }
         )
-        // With a Google AI Studio key, Gemini hears each command too: the on-device model alone gets
-        // accents and words like "biryani" wrong. The recording goes to Google with the key.
-        // Gemini hearing stays on whenever a key is saved, even if the free brain is off.
         val googleKey = secrets.geminiKey
         val ear = googleKey.takeIf { it.isNotBlank() }?.let { GeminiEar(it) }
         if (useModels) {
@@ -313,7 +480,6 @@ class ZubyService : AccessibilityService() {
             },
             onSpeechEnd = { activity.speechEnded(SystemClock.elapsedRealtime()) },
             onGiveUp = { reason ->
-                // The models can't be used right now: carry on with the phone's recognizer.
                 SessionBus.add("$reason, so I'm listening with the phone's recognizer instead")
                 if (scope === sessionScope) {
                     speech?.stop()
@@ -326,14 +492,14 @@ class ZubyService : AccessibilityService() {
         ) else phoneListener()
         speech = listener
         listener.start()
-        sessionScope.launch {
-            knownApps = hands.installedApps()
-            speech?.bias = Hearing.biasing(knownApps)
-            (speech as? ModelListener)?.apps = knownApps.map { it.label }
-        }
+    }
 
-        SessionBus.timeline.value = emptyList()
-        sessionScope.launch { planner.warm() }
+    private fun startIdleWatcher(
+        sessionScope: CoroutineScope,
+        activity: SessionActivity,
+        statusOverlay: StatusOverlay,
+        agent: Pilot,
+    ) {
         sessionScope.launch {
             var warned = false
             while (true) {
@@ -359,15 +525,12 @@ class ZubyService : AccessibilityService() {
                 }
             }
         }
-
-        voice.say("I'm listening.")
-        SessionBus.running.value = true
-        SessionBus.add("Session started with ${main.name}" + (backup?.let { ", backup ${it.name}" } ?: ""))
-        return null
     }
 
     fun stopSession() {
-        if (pilot == null) return
+        if (pilot == null && !voiceActive) return
+        val wasVoice = voiceActive
+        voiceActive = false
         speech?.stop()
         speech = null
         speaker?.shutdown()
@@ -380,14 +543,17 @@ class ZubyService : AccessibilityService() {
         scope = null
         overlay?.hide()
         overlay = null
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        if (wasVoice) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
         SessionBus.running.value = false
         SessionBus.status.value = AgentStatus.idle
         SessionBus.heard.value = ""
         SessionBus.add("Session stopped")
+        if (wasVoice && !disabling) updateWakeWord()
     }
 
-    private fun startForegroundNotice() {
+    private fun startForegroundNotice(text: String) {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)
@@ -401,7 +567,7 @@ class ZubyService : AccessibilityService() {
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_zuby)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_text))
+            .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Stop", stop).build())

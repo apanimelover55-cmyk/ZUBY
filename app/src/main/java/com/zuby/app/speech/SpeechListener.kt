@@ -43,7 +43,7 @@ class SpeechListener(
         const val VOICE_EVERY_MS = 700L
         const val RESTART_MS = 50L
         /** How long the words may stay the same before the sentence is taken as finished. */
-        const val SENTENCE_GAP_MS = 1500L
+        const val SENTENCE_GAP_MS = 800L
     }
 
     private var recentSpeech: String? = null
@@ -262,7 +262,8 @@ class SpeechListener(
                 putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(bias))
             }
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 400L)
             val lang = currentLanguage()
             if (lang.isNotBlank()) putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
         }

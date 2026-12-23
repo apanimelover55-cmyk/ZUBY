@@ -11,9 +11,9 @@ import kotlin.math.sqrt
  */
 class Endpointer(
     /** Quiet this long ends the sentence. */
-    private val endSilenceMs: Int = 700,
+    private val endSilenceMs: Int = 400,
     private val maxSentenceMs: Int = 10_000,
-    private val minSpeechMs: Int = 200,
+    private val minSpeechMs: Int = 150,
 ) : SentenceFinder {
     sealed interface Event {
         data object VoiceStarted : Event

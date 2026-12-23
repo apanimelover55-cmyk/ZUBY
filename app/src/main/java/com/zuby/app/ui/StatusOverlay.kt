@@ -61,9 +61,10 @@ class StatusOverlay(
 
     fun show() {
         if (root != null) return
+        val accent = AccentTheme.current(context)
         icon = ImageView(context).apply {
             setImageResource(R.drawable.ic_voice)
-            background = shape("#B6F24A", null, 0, oval = true)
+            background = AccentTheme.oval(accent.color)
             setPadding(dp(7), dp(7), dp(7), dp(7))
         }
         label = text(15f, "#F2F3FA", bold = true)
@@ -174,19 +175,19 @@ class StatusOverlay(
     }
 
     private fun showPill(box: LinearLayout, status: AgentStatus) {
+        val accent = AccentTheme.current(context)
         box.background = shape("#F214162B", "#25284A", 30)
         row.visibility = View.VISIBLE
         card.visibility = View.GONE
         icon.visibility = View.VISIBLE
+        icon.background = AccentTheme.oval(accent.color)
         label.text = status.label
         label.setTextColor(
-            color(
-                when (status.phase) {
-                    Phase.ERROR -> "#FF8A8A"
-                    Phase.DONE -> "#B6F24A"
-                    else -> "#F2F3FA"
-                }
-            )
+            when (status.phase) {
+                Phase.ERROR -> color("#FF8A8A")
+                Phase.DONE -> accent.color
+                else -> color("#F2F3FA")
+            }
         )
         detail.setTextColor(color("#8A8DAA"))
         detail.text = status.detail

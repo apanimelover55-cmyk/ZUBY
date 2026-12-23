@@ -135,6 +135,7 @@
                 android:paddingBottom="14dp">
 
                 <ImageView
+                    android:id="@+id/status_icon"
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:background="@drawable/bg_voice"
@@ -168,20 +169,28 @@
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/history_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <TextView
                 style="@style/Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="THIS SESSION" />
+                android:text="HISTORY" />
 
             <TextView
                 android:id="@+id/timeline_empty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="Nothing yet. Say what you need."
+                android:text="Nothing yet. Say or type what you need."
                 android:textColor="@color/text_faint"
                 android:textSize="14sp" />
 
@@ -236,6 +245,54 @@
             android:text="Turn off ZUBY access before paying"
             android:textAllCaps="false"
             android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/chat_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="6dp">
+
+            <EditText
+                android:id="@+id/chat_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="Type a command or message…"
+                android:imeOptions="actionSend"
+                android:inputType="textCapSentences"
+                android:maxLines="4"
+                android:minHeight="44dp"
+                android:paddingEnd="8dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_faint"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/chat_send"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_send"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:minWidth="64dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="Send"
+                android:textColor="@color/bg"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/models_line"

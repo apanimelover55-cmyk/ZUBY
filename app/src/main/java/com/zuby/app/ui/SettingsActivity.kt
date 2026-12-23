@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -15,6 +17,8 @@ import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -25,7 +29,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -35,10 +41,10 @@ import com.zuby.app.R
 import com.zuby.app.data.AppSettings
 import com.zuby.app.data.SecretStore
 import com.zuby.app.model.ApiKeys
-import com.zuby.app.service.SessionBus
-import com.zuby.app.service.ZubyService
 import com.zuby.app.phone.PaymentApps
 import com.zuby.app.phone.PaymentPolicy
+import com.zuby.app.service.SessionBus
+import com.zuby.app.service.ZubyService
 import com.zuby.app.stt.SpeechModels
 import com.zuby.app.stt.SttPrefs
 import kotlinx.coroutines.launch
@@ -50,9 +56,23 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var setupRows: LinearLayout
     private lateinit var modelRows: LinearLayout
     private lateinit var assistantRows: LinearLayout
+    private lateinit var appearanceRows: LinearLayout
     private lateinit var helpRows: LinearLayout
 
-    private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
+    private var enableWakeAfterMic = false
+    private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (enableWakeAfterMic) {
+            enableWakeAfterMic = false
+            if (granted) {
+                settings.wakeWord = true
+                ZubyService.instance?.updateWakeWord()
+                toast("Wake word enabled (\u201C${settings.wakePhrase}\u201D)")
+            } else {
+                toast("Allow microphone permission to use wake word")
+            }
+        }
+        render()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +82,7 @@ class SettingsActivity : AppCompatActivity() {
         setupRows = findViewById(R.id.setup_rows)
         modelRows = findViewById(R.id.model_rows)
         assistantRows = findViewById(R.id.assistant_rows)
+        appearanceRows = findViewById(R.id.appearance_rows)
         helpRows = findViewById(R.id.help_rows)
         findViewById<ImageButton>(R.id.back).setOnClickListener { finish() }
         findViewById<TextView>(R.id.version).text = "ZUBY ${BuildConfig.VERSION_NAME}"
@@ -88,7 +109,7 @@ class SettingsActivity : AppCompatActivity() {
             .filter { it.first != packageName && !automatic.protects(it.first) }
             .sortedBy { it.second.lowercase() }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Turn off ZUBY access when I open…")
+            .setTitle("Stop active sessions when I open…")
             .setMultiChoiceItems(apps.map { it.second }.toTypedArray(),
                 BooleanArray(apps.size) { apps[it].first in selected }) { _, i, checked ->
                 if (checked) selected.add(apps[i].first) else selected.remove(apps[i].first)
@@ -101,6 +122,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun render() {
+        val accent = AccentTheme.current(this)
+
         setupRows.removeAllViews()
         val accessibility = Setup.accessibilityOn()
         val mic = Setup.micAllowed(this)
@@ -109,7 +132,7 @@ class SettingsActivity : AppCompatActivity() {
         setupRows.addView(row("Accessibility", if (accessibility) "On" else "Turn on", done = accessibility) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        setupRows.addView(row("Excluded apps", "Choose apps") { chooseExcludedApps() })
+        setupRows.addView(row("Excluded apps", "Stops active sessions") { chooseExcludedApps() })
         setupRows.addView(row("Microphone", if (mic) "Allowed" else "Allow", done = mic) {
             if (mic) openAppSettings() else askMic.launch(Manifest.permission.RECORD_AUDIO)
         })
@@ -134,6 +157,32 @@ class SettingsActivity : AppCompatActivity() {
         assistantRows.addView(row("Before sending or calling", if (settings.askFirst) "Ask me" else "3-second countdown") {
             pickConfirmStyle()
         })
+        assistantRows.addView(
+            toggleRow(
+                title = "Wake word",
+                subtitle = if (settings.wakeWord) "Listening for \u201C${settings.wakePhrase}\u201D" else "Off to save battery",
+                checked = settings.wakeWord,
+                accent = accent,
+            ) { wantOn ->
+                if (wantOn && !Setup.micAllowed(this)) {
+                    enableWakeAfterMic = true
+                    askMic.launch(Manifest.permission.RECORD_AUDIO)
+                } else {
+                    settings.wakeWord = wantOn
+                    ZubyService.instance?.updateWakeWord()
+                    if (wantOn && !Setup.accessibilityOn()) {
+                        toast("Turn on Accessibility so wake word can run")
+                    } else {
+                        toast(if (wantOn) "Wake word on (\u201C${settings.wakePhrase}\u201D)" else "Wake word off")
+                    }
+                    render()
+                }
+            }
+        )
+        assistantRows.addView(row("Wake phrase", "\u201C${settings.wakePhrase}\u201D") { editWakePhrase() })
+
+        appearanceRows.removeAllViews()
+        appearanceRows.addView(accentRow(accent) { pickAccentColor() })
 
         helpRows.removeAllViews()
         helpRows.addView(row("Session log", "For bug reports") { showLog() })
@@ -145,6 +194,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
     private fun row(title: String, value: String, done: Boolean? = null, onClick: () -> Unit): View {
+        val accent = AccentTheme.current(this)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -159,10 +209,20 @@ class SettingsActivity : AppCompatActivity() {
         }
         if (done != null) {
             val badge = FrameLayout(this).apply {
-                background = ContextCompat.getDrawable(this@SettingsActivity, if (done) R.drawable.bg_check else R.drawable.bg_todo)
+                background = if (done) AccentTheme.oval(accent.dim) else ContextCompat.getDrawable(this@SettingsActivity, R.drawable.bg_todo)
                 layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(14) }
             }
-            if (done) badge.addView(ImageView(this).apply { setImageResource(R.drawable.ic_check) })
+            if (done) {
+                badge.addView(ImageView(this).apply {
+                    val icon = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.ic_check)?.mutate()
+                    if (icon != null) {
+                        DrawableCompat.setTint(icon, accent.color)
+                        setImageDrawable(icon)
+                    } else {
+                        setImageResource(R.drawable.ic_check)
+                    }
+                })
+            }
             row.addView(badge)
         }
         row.addView(TextView(this).apply {
@@ -180,6 +240,157 @@ class SettingsActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(10) }
         })
         return row
+    }
+
+    private fun toggleRow(
+        title: String,
+        subtitle: String,
+        checked: Boolean,
+        accent: AccentTheme.Accent,
+        onToggle: (Boolean) -> Unit,
+    ): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.bg_row)
+            minimumHeight = dp(64)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(8) }
+        }
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        texts.addView(TextView(this).apply {
+            text = title
+            setTextAppearance(R.style.RowTitle)
+        })
+        texts.addView(TextView(this).apply {
+            text = subtitle
+            setTextAppearance(R.style.RowValue)
+            setPadding(0, dp(2), 0, 0)
+        })
+        val toggle = SwitchCompat(this).apply {
+            isChecked = checked
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = ColorStateList(states, intArrayOf(accent.color, Color.parseColor("#8A8DAA")))
+            trackTintList = ColorStateList(states, intArrayOf(AccentTheme.withAlpha(accent.color, 0x66), Color.parseColor("#25284A")))
+            setOnClickListener { onToggle(isChecked) }
+        }
+        row.setOnClickListener {
+            toggle.isChecked = !toggle.isChecked
+            onToggle(toggle.isChecked)
+        }
+        row.addView(texts)
+        row.addView(toggle)
+        return row
+    }
+
+    private fun accentRow(accent: AccentTheme.Accent, onClick: () -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.bg_row)
+            minimumHeight = dp(58)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(8) }
+        }
+        row.addView(TextView(this).apply {
+            text = "Theme color"
+            setTextAppearance(R.style.RowTitle)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        row.addView(View(this).apply {
+            background = AccentTheme.oval(accent.color)
+            layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(8) }
+        })
+        row.addView(TextView(this).apply {
+            text = accent.label
+            setTextAppearance(R.style.RowValue)
+        })
+        row.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_chevron)
+            layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(10) }
+        })
+        return row
+    }
+
+    private fun pickAccentColor() {
+        val presets = AccentTheme.presets
+        val currentId = settings.accent
+        val adapter = object : ArrayAdapter<AccentTheme.Accent>(this, android.R.layout.simple_list_item_1, presets) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val preset = presets[position]
+                val selected = preset.id == currentId
+                return LinearLayout(this@SettingsActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(24), dp(14), dp(24), dp(14))
+                    addView(View(this@SettingsActivity).apply {
+                        background = AccentTheme.oval(preset.color)
+                        layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(14) }
+                    })
+                    addView(TextView(this@SettingsActivity).apply {
+                        text = preset.label
+                        setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_primary))
+                        textSize = 15f
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    })
+                    if (selected) {
+                        addView(ImageView(this@SettingsActivity).apply {
+                            val icon = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.ic_check)?.mutate()
+                            if (icon != null) {
+                                DrawableCompat.setTint(icon, preset.color)
+                                setImageDrawable(icon)
+                            }
+                            layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
+                        })
+                    }
+                }
+            }
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Theme color")
+            .setAdapter(adapter) { _, which ->
+                settings.accent = presets[which].id
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun editWakePhrase() {
+        val field = input("hey zuby", password = false).apply {
+            setText(settings.wakePhrase)
+            setSelection(text.length)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Wake phrase")
+            .setMessage("Say this phrase to start listening hands-free. \u201CZuby\u201D and \u201CHey Zuby\u201D are always accepted too.")
+            .setView(padded(field))
+            .setPositiveButton("Save") { _, _ ->
+                settings.wakePhrase = field.text.toString()
+                if (settings.wakeWord) {
+                    ZubyService.instance?.let {
+                        // Restart wake listener so notification text reflects the new phrase.
+                        settings.wakeWord = false
+                        it.updateWakeWord()
+                        settings.wakeWord = true
+                        it.updateWakeWord()
+                    }
+                }
+                toast("Wake phrase saved: \u201C${settings.wakePhrase}\u201D")
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun input(hint: String, password: Boolean): EditText = EditText(this).apply {

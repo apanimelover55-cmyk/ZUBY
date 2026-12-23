@@ -62,7 +62,7 @@ object SttEngine {
      * call gives a new finder with its own detector state.
      */
     @Synchronized
-    fun sentenceFinder(context: Context, endSilenceMs: Int = 600): com.zuby.app.stt.core.SentenceFinder {
+    fun sentenceFinder(context: Context, endSilenceMs: Int = 350): com.zuby.app.stt.core.SentenceFinder {
         val file = ModelStore(context).vadFile()
         if (file != null) {
             try {
@@ -70,7 +70,7 @@ object SttEngine {
             } catch (_: Throwable) {
             }
         }
-        return com.zuby.app.stt.core.Endpointer(endSilenceMs = endSilenceMs)
+        return com.zuby.app.stt.core.Endpointer(endSilenceMs = endSilenceMs + 50)
     }
 
     /** Native memory in use now (the models live there), in MB. */

@@ -10,6 +10,7 @@ import java.util.Locale
 object SessionBus {
     val serviceConnected = MutableStateFlow(false)
     val running = MutableStateFlow(false)
+    val wakeListening = MutableStateFlow(false)
     val status = MutableStateFlow(AgentStatus.idle)
     val heard = MutableStateFlow("")
     val log = MutableStateFlow<List<String>>(emptyList())

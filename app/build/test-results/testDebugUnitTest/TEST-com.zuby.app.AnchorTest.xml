@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.AnchorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:20" hostname="archlinux" time="0.008">
+<testsuite name="com.zuby.app.AnchorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:17" hostname="archlinux" time="0.004">
   <properties/>
-  <testcase name="aSpotTapStaysWhenTheSameThingIsThere" classname="com.zuby.app.AnchorTest" time="0.004"/>
+  <testcase name="aSpotTapStaysWhenTheSameThingIsThere" classname="com.zuby.app.AnchorTest" time="0.002"/>
   <testcase name="stopsWhenTheTargetMovedOrWentAway" classname="com.zuby.app.AnchorTest" time="0.001"/>
-  <testcase name="followsAKeyToItsNewId" classname="com.zuby.app.AnchorTest" time="0.0"/>
+  <testcase name="followsAKeyToItsNewId" classname="com.zuby.app.AnchorTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

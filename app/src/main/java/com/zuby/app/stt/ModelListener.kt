@@ -43,7 +43,7 @@ class ModelListener(
 
     private companion object {
         /** How often words are written down while you are still talking. */
-        const val PARTIAL_EVERY_MS = 600L
+        const val PARTIAL_EVERY_MS = 400L
         /** A sentence taking longer than this to write down counts as slow. */
         const val SLOW_MS = 4000L
         const val SLOW_OR_FAILED_LIMIT = 2
@@ -52,6 +52,9 @@ class ModelListener(
         /** Under 0.4 s of sound is a click or a breath, not worth asking Gemini about. */
         const val MIN_EAR_SAMPLES = 6_400
     }
+
+    /** Keep on-device models warm in memory when handing straight off to a full session. */
+    @Volatile var releaseOnStop: Boolean = true
 
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "ZUBY-stt") }
@@ -211,7 +214,9 @@ class ModelListener(
     private fun understand(audio: FloatArray, modelText: String, other: String?) {
         val now = SystemClock.elapsedRealtime()
         val ear = ear?.takeIf { now >= earRestUntil }
-        if (ear == null || audio.size < MIN_EAR_SAMPLES || quick(modelText)) {
+        val isQuick = quick(modelText)
+        if (ear == null || audio.size < MIN_EAR_SAMPLES || isQuick) {
+            if (ear != null && isQuick) onNote("Instant command \u201C$modelText\u201D: skipped Gemini")
             deliver(modelText, listOfNotNull(other))
             return
         }
@@ -259,6 +264,7 @@ class ModelListener(
         return com.zuby.app.agent.QuickCommand.match(text) != null ||
             com.zuby.app.agent.FastPath.parse(text) != null ||
             com.zuby.app.agent.Consent.parse(text) != null ||
+            com.zuby.app.agent.StatusQuestion.matches(text) ||
             com.zuby.app.agent.ShortWords.onlyFiller(text)
     }
 
@@ -288,8 +294,8 @@ class ModelListener(
         endpointer.reset()
         main.removeCallbacksAndMessages(null)
         network.shutdownNow()
-        // Give the memory back once listening ends.
-        worker.execute { SttEngine.closeAll() }
+        // Give the memory back once listening ends, unless handing straight off to a session.
+        if (releaseOnStop) worker.execute { SttEngine.closeAll() }
         worker.shutdown()
     }
 }

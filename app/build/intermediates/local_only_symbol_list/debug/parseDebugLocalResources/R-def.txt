@@ -22,6 +22,7 @@ drawable bg_halo_inner
 drawable bg_halo_outer
 drawable bg_icon_button
 drawable bg_row
+drawable bg_send
 drawable bg_status
 drawable bg_talk
 drawable bg_talk_stop
@@ -37,11 +38,16 @@ drawable ic_settings
 drawable ic_stat_zuby
 drawable ic_voice
 drawable logo
+id appearance_rows
 id assistant_rows
 id back
+id chat_bar
+id chat_input
+id chat_send
 id halo_inner
 id halo_outer
 id help_rows
+id history_group
 id idle_group
 id live_group
 id model_rows
@@ -53,6 +59,7 @@ id setup_detail
 id setup_rows
 id setup_title
 id status_detail
+id status_icon
 id status_label
 id talk
 id timeline

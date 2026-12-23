@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.HearingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:21" hostname="archlinux" time="0.036">
+<testsuite name="com.zuby.app.HearingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:18" hostname="archlinux" time="0.057">
   <properties/>
-  <testcase name="theFirstGuessStaysWhenNothingIsBetter" classname="com.zuby.app.HearingTest" time="0.004"/>
+  <testcase name="theFirstGuessStaysWhenNothingIsBetter" classname="com.zuby.app.HearingTest" time="0.002"/>
   <testcase name="creditErrorsSayWhatToDo" classname="com.zuby.app.HearingTest" time="0.001"/>
-  <testcase name="theQuickPathSkipsPhrasesThatAreNotApps" classname="com.zuby.app.HearingTest" time="0.017"/>
-  <testcase name="theBackupIsNotAskedWhenCreditsRanOut" classname="com.zuby.app.HearingTest" time="0.004"/>
-  <testcase name="biasingListsCommandsAndApps" classname="com.zuby.app.HearingTest" time="0.001"/>
-  <testcase name="theGuessThatNamesAnInstalledAppWins" classname="com.zuby.app.HearingTest" time="0.002"/>
-  <testcase name="moreClearAllNamesAreFound" classname="com.zuby.app.HearingTest" time="0.004"/>
+  <testcase name="theQuickPathSkipsPhrasesThatAreNotApps" classname="com.zuby.app.HearingTest" time="0.025"/>
+  <testcase name="theBackupIsNotAskedWhenCreditsRanOut" classname="com.zuby.app.HearingTest" time="0.023"/>
+  <testcase name="biasingListsCommandsAndApps" classname="com.zuby.app.HearingTest" time="0.0"/>
+  <testcase name="theGuessThatNamesAnInstalledAppWins" classname="com.zuby.app.HearingTest" time="0.001"/>
+  <testcase name="moreClearAllNamesAreFound" classname="com.zuby.app.HearingTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

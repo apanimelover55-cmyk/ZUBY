@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.TalkTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:37" hostname="archlinux" time="4.273">
+<testsuite name="com.zuby.app.TalkTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:35" hostname="archlinux" time="4.291">
   <properties/>
-  <testcase name="beQuietStopsTheVoiceAndTalkToMeBringsItBack" classname="com.zuby.app.TalkTest" time="0.02"/>
-  <testcase name="earlyStartsNoLongerPressBackOrHome" classname="com.zuby.app.TalkTest" time="4.176"/>
-  <testcase name="questionsAboutTheAppsGetTheWholeAppList" classname="com.zuby.app.TalkTest" time="0.03"/>
-  <testcase name="startingACallGetsTheCountdown" classname="com.zuby.app.TalkTest" time="0.0"/>
-  <testcase name="repliesAndPlansAreSpokenAndThePlanIsKept" classname="com.zuby.app.TalkTest" time="0.016"/>
-  <testcase name="voiceCommandsAndPlanMoves" classname="com.zuby.app.TalkTest" time="0.0"/>
-  <testcase name="goingRoundInCirclesStopsEarlyAndSaysSo" classname="com.zuby.app.TalkTest" time="0.028"/>
+  <testcase name="beQuietStopsTheVoiceAndTalkToMeBringsItBack" classname="com.zuby.app.TalkTest" time="0.031"/>
+  <testcase name="earlyStartsNoLongerPressBackOrHome" classname="com.zuby.app.TalkTest" time="4.181"/>
+  <testcase name="questionsAboutTheAppsGetTheWholeAppList" classname="com.zuby.app.TalkTest" time="0.039"/>
+  <testcase name="startingACallGetsTheCountdown" classname="com.zuby.app.TalkTest" time="0.001"/>
+  <testcase name="repliesAndPlansAreSpokenAndThePlanIsKept" classname="com.zuby.app.TalkTest" time="0.018"/>
+  <testcase name="voiceCommandsAndPlanMoves" classname="com.zuby.app.TalkTest" time="0.002"/>
+  <testcase name="goingRoundInCirclesStopsEarlyAndSaysSo" classname="com.zuby.app.TalkTest" time="0.019"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

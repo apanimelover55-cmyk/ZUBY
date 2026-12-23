@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.TeluguTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:40:41" hostname="archlinux" time="0.052">
+<testsuite name="com.zuby.app.TeluguTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:40" hostname="archlinux" time="0.065">
   <properties/>
   <testcase name="autoStartsInEnglish" classname="com.zuby.app.TeluguTest" time="0.001"/>
-  <testcase name="englishNamesStillMatchAsBefore" classname="com.zuby.app.TeluguTest" time="0.001"/>
-  <testcase name="appNamesSaidInTeluguScriptAreFound" classname="com.zuby.app.TeluguTest" time="0.007"/>
+  <testcase name="englishNamesStillMatchAsBefore" classname="com.zuby.app.TeluguTest" time="0.0"/>
+  <testcase name="appNamesSaidInTeluguScriptAreFound" classname="com.zuby.app.TeluguTest" time="0.01"/>
   <testcase name="teluguOrderOpensAndSearchesWithoutTheModel" classname="com.zuby.app.TeluguTest" time="0.002"/>
-  <testcase name="theBriefSaysWhenRepliesMustBeEnglish" classname="com.zuby.app.TeluguTest" time="0.0"/>
+  <testcase name="theBriefSaysWhenRepliesMustBeEnglish" classname="com.zuby.app.TeluguTest" time="0.001"/>
   <testcase name="longerTeluguAsksGoToTheModel" classname="com.zuby.app.TeluguTest" time="0.001"/>
-  <testcase name="withoutATeluguVoiceItSaysSoOnceAndRepliesInEnglish" classname="com.zuby.app.TeluguTest" time="0.019"/>
-  <testcase name="aTeluguOpenNeedsNoModel" classname="com.zuby.app.TeluguTest" time="0.017"/>
+  <testcase name="withoutATeluguVoiceItSaysSoOnceAndRepliesInEnglish" classname="com.zuby.app.TeluguTest" time="0.028"/>
+  <testcase name="aTeluguOpenNeedsNoModel" classname="com.zuby.app.TeluguTest" time="0.018"/>
   <testcase name="teluguScriptIsWrittenInLatinLetters" classname="com.zuby.app.TeluguTest" time="0.0"/>
-  <testcase name="instantCommandsInTelugu" classname="com.zuby.app.TeluguTest" time="0.004"/>
+  <testcase name="instantCommandsInTelugu" classname="com.zuby.app.TeluguTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

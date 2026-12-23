@@ -123,4 +123,19 @@ class AppSettings(context: Context) {
     var freeBrainModel: String
         get() = prefs.getString("free_brain_model", Models.FREE_GEMINI) ?: Models.FREE_GEMINI
         set(value) = prefs.edit().putString("free_brain_model", value.trim().ifEmpty { Models.FREE_GEMINI }).apply()
+
+    /** Only start a voice command after hearing the wake word. Off by default to save battery. */
+    var wakeWord: Boolean
+        get() = prefs.getBoolean("wake_word", false)
+        set(value) = prefs.edit().putBoolean("wake_word", value).apply()
+
+    /** The wake phrase; "zuby" / "hey zuby" are always accepted too. */
+    var wakePhrase: String
+        get() = prefs.getString("wake_phrase", "hey zuby") ?: "hey zuby"
+        set(value) = prefs.edit().putString("wake_phrase", value.trim().ifEmpty { "hey zuby" }).apply()
+
+    /** Accent color name for buttons and highlights. */
+    var accent: String
+        get() = prefs.getString("accent", "lime") ?: "lime"
+        set(value) = prefs.edit().putString("accent", value).apply()
 }

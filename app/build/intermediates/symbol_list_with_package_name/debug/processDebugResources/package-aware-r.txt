@@ -2921,6 +2921,7 @@ drawable bg_halo_inner
 drawable bg_halo_outer
 drawable bg_icon_button
 drawable bg_row
+drawable bg_send
 drawable bg_status
 drawable bg_talk
 drawable bg_talk_stop
@@ -3117,6 +3118,7 @@ id all
 id always
 id animateToEnd
 id animateToStart
+id appearance_rows
 id arc
 id asConfigured
 id assistant_rows
@@ -3142,6 +3144,9 @@ id center_horizontal
 id center_vertical
 id chain
 id chains
+id chat_bar
+id chat_input
+id chat_send
 id checkbox
 id checked
 id chronometer
@@ -3234,6 +3239,7 @@ id header_title
 id help_rows
 id hide_ime_id
 id hideable
+id history_group
 id home
 id homeAsUp
 id honorRequest
@@ -3442,6 +3448,7 @@ id startVertical
 id staticLayout
 id staticPostLayout
 id status_detail
+id status_icon
 id status_label
 id stop
 id stretch

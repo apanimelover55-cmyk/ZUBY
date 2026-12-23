@@ -4,6 +4,10 @@
         "source": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-main-36:/drawable/bg_warn_card.xml"
     },
     {
+        "merged": "com.zuby.app-debug-34:/layout_activity_main.xml.flat",
+        "source": "com.zuby.app-main-36:/layout/activity_main.xml"
+    },
+    {
         "merged": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-debug-34:/drawable_bg_talk_stop.xml.flat",
         "source": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-main-36:/drawable/bg_talk_stop.xml"
     },
@@ -114,6 +118,10 @@
     {
         "merged": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-debug-34:/drawable_ic_launcher_monochrome.xml.flat",
         "source": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-main-36:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "com.zuby.app-debug-34:/drawable_bg_send.xml.flat",
+        "source": "com.zuby.app-main-36:/drawable/bg_send.xml"
     },
     {
         "merged": "/home/ht/.gradle/daemon/8.11.1/com.zuby.app-debug-34:/drawable_ic_back.xml.flat",

@@ -7,9 +7,9 @@ package com.zuby.app.stt.core
  */
 class VadEndpointer(
     private val vad: VoiceDetector,
-    private val endSilenceMs: Int = 600,
+    private val endSilenceMs: Int = 350,
     private val maxSentenceMs: Int = 10_000,
-    private val minSpeechMs: Int = 250,
+    private val minSpeechMs: Int = 180,
 ) : SentenceFinder {
     companion object {
         const val START = 0.5f

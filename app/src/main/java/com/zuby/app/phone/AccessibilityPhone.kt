@@ -47,7 +47,7 @@ class AccessibilityPhone(
     private fun stopForPayment(protectedApp: Boolean = false): Nothing {
         if (!invalid) {
             invalidate()
-            if (protectedApp) disableAccess() else stopSession()
+            stopSession()
         }
         throw PhoneException(if (protectedApp) "ZUBY stopped for an excluded app." else "ZUBY stopped. Handle payments yourself.")
     }

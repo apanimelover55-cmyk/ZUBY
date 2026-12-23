@@ -8,7 +8,10 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -36,10 +39,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var idleGroup: View
     private lateinit var liveGroup: View
+    private lateinit var historyGroup: View
     private lateinit var tipsGroup: View
     private lateinit var setupCard: View
     private lateinit var setupTitle: TextView
     private lateinit var setupDetail: TextView
+    private lateinit var statusIcon: ImageView
     private lateinit var statusLabel: TextView
     private lateinit var statusDetail: TextView
     private lateinit var timeline: LinearLayout
@@ -48,6 +53,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var haloOuter: View
     private lateinit var haloInner: View
     private lateinit var modelsLine: TextView
+    private lateinit var chatInput: EditText
+    private lateinit var chatSend: TextView
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
@@ -60,10 +67,12 @@ class MainActivity : AppCompatActivity() {
 
         idleGroup = findViewById(R.id.idle_group)
         liveGroup = findViewById(R.id.live_group)
+        historyGroup = findViewById(R.id.history_group)
         tipsGroup = findViewById(R.id.tips_group)
         setupCard = findViewById(R.id.setup_card)
         setupTitle = findViewById(R.id.setup_title)
         setupDetail = findViewById(R.id.setup_detail)
+        statusIcon = findViewById(R.id.status_icon)
         statusLabel = findViewById(R.id.status_label)
         statusDetail = findViewById(R.id.status_detail)
         timeline = findViewById(R.id.timeline)
@@ -72,10 +81,21 @@ class MainActivity : AppCompatActivity() {
         haloOuter = findViewById(R.id.halo_outer)
         haloInner = findViewById(R.id.halo_inner)
         modelsLine = findViewById(R.id.models_line)
+        chatInput = findViewById(R.id.chat_input)
+        chatSend = findViewById(R.id.chat_send)
 
         findViewById<ImageButton>(R.id.settings).setOnClickListener { openSettings() }
         setupCard.setOnClickListener { openSettings() }
         talk.setOnClickListener { onTalk() }
+        chatSend.setOnClickListener { onSendChat() }
+        chatInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                onSendChat()
+                true
+            } else {
+                false
+            }
+        }
         findViewById<View>(R.id.payment_off).setOnClickListener {
             ZubyService.instance?.turnOffAccess()
         }
@@ -84,6 +104,7 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { SessionBus.running.collect { refresh() } }
                 launch { SessionBus.serviceConnected.collect { refresh() } }
+                launch { SessionBus.wakeListening.collect { refresh() } }
                 launch {
                     SessionBus.status.collect { s ->
                         statusLabel.text = if (s.countdown != null) "${s.label} in ${s.countdown}" else s.label
@@ -101,7 +122,12 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
                 }
-                launch { SessionBus.timeline.collect { renderTimeline(it) } }
+                launch {
+                    SessionBus.timeline.collect {
+                        renderTimeline(it)
+                        refreshHistoryVisibility()
+                    }
+                }
             }
         }
     }
@@ -112,6 +138,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
+
+    private fun onSendChat() {
+        val message = chatInput.text.toString().trim()
+        if (message.isEmpty()) return
+        if (!Setup.accessibilityOn()) {
+            Toast.makeText(this, "Turn on Accessibility in Settings first", Toast.LENGTH_SHORT).show()
+            openSettings()
+            return
+        }
+        if (!Setup.keySaved(this, secrets)) {
+            Toast.makeText(this, "Add an AI key in Settings first", Toast.LENGTH_SHORT).show()
+            openSettings()
+            return
+        }
+        val service = ZubyService.instance ?: return openSettings()
+        val problem = service.sendText(message)
+        if (problem != null) {
+            Toast.makeText(this, problem, Toast.LENGTH_LONG).show()
+        } else {
+            chatInput.text.clear()
+            refreshHistoryVisibility()
+        }
+    }
 
     private fun onTalk() {
         if (SessionBus.running.value) {
@@ -163,7 +212,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun start() {
         val service = ZubyService.instance ?: return openSettings()
-        val problem = service.startSession()
+        val problem = service.startSession(withVoice = true)
         if (problem != null) {
             Toast.makeText(this, problem, Toast.LENGTH_LONG).show()
         } else {
@@ -172,21 +221,48 @@ class MainActivity : AppCompatActivity() {
         refresh()
     }
 
+    private fun refreshHistoryVisibility() {
+        if (!::historyGroup.isInitialized) return
+        val hasHistory = SessionBus.timeline.value.isNotEmpty()
+        val running = SessionBus.running.value
+        historyGroup.visibility = if (running || hasHistory) View.VISIBLE else View.GONE
+        timelineEmpty.visibility = if (hasHistory) View.GONE else View.VISIBLE
+    }
+
+    private fun applyAccent() {
+        val accent = AccentTheme.current(this)
+        haloOuter.background = AccentTheme.oval(accent.haloOuter)
+        haloInner.background = AccentTheme.oval(accent.haloInner)
+        statusIcon.background = AccentTheme.oval(accent.color)
+        chatSend.background = AccentTheme.rippleRounded(this, accent.color, 20)
+        chatSend.setTextColor(accent.onAccent)
+        val running = SessionBus.running.value
+        if (!running) {
+            talk.background = AccentTheme.rippleOval(accent.color)
+            talk.setTextColor(accent.onAccent)
+        } else {
+            talk.setBackgroundResource(R.drawable.bg_talk_stop)
+            talk.setTextColor(ContextCompat.getColor(this, R.color.stop_text))
+        }
+    }
+
     private fun refresh() {
         findViewById<View>(R.id.payment_off).visibility = if (Setup.accessibilityOn()) View.VISIBLE else View.GONE
         if (!::talk.isInitialized) return
         val running = SessionBus.running.value
+        val hasHistory = SessionBus.timeline.value.isNotEmpty()
         val missing = Setup.missing(this, secrets)
 
         idleGroup.visibility = if (running) View.GONE else View.VISIBLE
         liveGroup.visibility = if (running) View.VISIBLE else View.GONE
-        tipsGroup.visibility = if (running) View.GONE else View.VISIBLE
+        tipsGroup.visibility = if (running || hasHistory) View.GONE else View.VISIBLE
         haloOuter.visibility = if (running) View.INVISIBLE else View.VISIBLE
         haloInner.visibility = if (running) View.INVISIBLE else View.VISIBLE
+        refreshHistoryVisibility()
 
         talk.text = if (running) "Stop" else "Talk"
-        talk.setBackgroundResource(if (running) R.drawable.bg_talk_stop else R.drawable.bg_talk)
-        talk.setTextColor(ContextCompat.getColor(this, if (running) R.color.stop_text else R.color.bg))
+        applyAccent()
+        renderTimeline(SessionBus.timeline.value)
 
         if (missing.isEmpty() || running) {
             setupCard.visibility = View.GONE
@@ -197,15 +273,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         val backup = settings.fallbackModel
-        modelsLine.text = Names.model(settings.primaryModel) +
+        val modelText = Names.model(settings.primaryModel) +
             if (backup.isNotBlank() && backup != settings.primaryModel) "  ·  backup ${Names.model(backup)}" else ""
+        modelsLine.text = if (!running && SessionBus.wakeListening.value) {
+            "Wake word on (\u201C${settings.wakePhrase}\u201D)  ·  $modelText"
+        } else {
+            modelText
+        }
     }
 
     private fun renderTimeline(steps: List<Pair<String, String>>) {
         timeline.removeAllViews()
-        timelineEmpty.visibility = if (steps.isEmpty()) View.VISIBLE else View.GONE
-        steps.takeLast(8).forEachIndexed { i, (what, detail) ->
-            val last = i == steps.takeLast(8).size - 1
+        val shown = steps.takeLast(20)
+        timelineEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        shown.forEachIndexed { i, (what, detail) ->
+            val last = i == shown.size - 1
             timeline.addView(stepRow(what, detail, last))
         }
     }
@@ -213,12 +295,13 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
     private fun stepRow(what: String, detail: String, last: Boolean): View {
-        val color = when (what) {
-            "Heard" -> R.color.text_muted
-            "Problem", "Refused" -> R.color.error
-            "Your turn" -> R.color.amber
-            "Done", "Answered" -> R.color.text_primary
-            else -> R.color.lime
+        val accent = AccentTheme.current(this)
+        val dotColor = when (what) {
+            "Heard" -> ContextCompat.getColor(this, R.color.text_muted)
+            "Problem", "Refused" -> ContextCompat.getColor(this, R.color.error)
+            "Your turn" -> ContextCompat.getColor(this, R.color.amber)
+            "Done", "Answered" -> ContextCompat.getColor(this, R.color.text_primary)
+            else -> accent.color
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -230,8 +313,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(dp(14), LinearLayout.LayoutParams.MATCH_PARENT)
         }
         rail.addView(View(this).apply {
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_voice)?.mutate()
-            backgroundTintList = ContextCompat.getColorStateList(this@MainActivity, color)
+            background = AccentTheme.oval(dotColor)
             layoutParams = LinearLayout.LayoutParams(dp(8), dp(8)).apply { topMargin = dp(6) }
         })
         if (!last) {
@@ -243,7 +325,7 @@ class MainActivity : AppCompatActivity() {
         val texts = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) }
-            setPadding(0, 0, 0, dp(18))
+            setPadding(0, 0, 0, dp(16))
         }
         texts.addView(TextView(this).apply {
             text = what
