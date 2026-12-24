@@ -226,7 +226,10 @@ class AccessibilityPhone(
     }
 
     private suspend fun tap(x: Float, y: Float) {
-        stroke(Path().apply { moveTo(x, y) }, 50)
+        val b = bounds()
+        val cx = x.coerceIn(0f, (b.width() - 1).coerceAtLeast(0).toFloat())
+        val cy = y.coerceIn(0f, (b.height() - 1).coerceAtLeast(0).toFloat())
+        stroke(Path().apply { moveTo(cx, cy) }, 50)
         delay(60)
     }
 
@@ -301,7 +304,7 @@ class AccessibilityPhone(
         checkNode(node)
         node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         delay(250)
-        return service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: node
+        return service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: node.takeIf { it.refresh() }
     }
 
     // ---- apps ----
@@ -507,20 +510,21 @@ class AccessibilityPhone(
             if (bitmap != null) {
                 try {
                     checkWindows()
-                } catch (e: Exception) {
+                    return withContext(Dispatchers.Default) {
+                        val scale = minOf(1f, IMAGE_WIDTH.toFloat() / bitmap.width.coerceAtLeast(1))
+                        val w = (bitmap.width * scale).toInt().coerceAtLeast(1)
+                        val h = (bitmap.height * scale).toInt().coerceAtLeast(1)
+                        val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, w, h, true) else bitmap
+                        try {
+                            val out = ByteArrayOutputStream()
+                            small.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                            out.toByteArray()
+                        } finally {
+                            if (small !== bitmap) small.recycle()
+                        }
+                    }
+                } finally {
                     bitmap.recycle()
-                    throw e
-                }
-                return withContext(Dispatchers.Default) {
-                    val scale = minOf(1f, IMAGE_WIDTH.toFloat() / size.width().coerceAtLeast(1))
-                    val w = (bitmap.width * scale).toInt().coerceAtLeast(1)
-                    val h = (bitmap.height * scale).toInt().coerceAtLeast(1)
-                    val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, w, h, true) else bitmap
-                    val out = ByteArrayOutputStream()
-                    small.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
-                    if (small !== bitmap) small.recycle()
-                    bitmap.recycle()
-                    out.toByteArray()
                 }
             }
         }
@@ -531,12 +535,18 @@ class AccessibilityPhone(
         service.takeScreenshot(Display.DEFAULT_DISPLAY, service.mainExecutor,
             object : AccessibilityService.TakeScreenshotCallback {
                 override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
-                    val buffer = result.hardwareBuffer
-                    val hw = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
-                    val copy = hw?.copy(Bitmap.Config.ARGB_8888, false)
-                    hw?.recycle()
-                    buffer.close()
-                    if (!cont.isActive) return
+                    val copy = result.hardwareBuffer.use { buffer ->
+                        val hw = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+                        try {
+                            hw?.copy(Bitmap.Config.ARGB_8888, false)
+                        } finally {
+                            hw?.recycle()
+                        }
+                    }
+                    if (!cont.isActive) {
+                        copy?.recycle()
+                        return
+                    }
                     if (copy != null) cont.resume(copy) else cont.resumeWithException(ShotFailed(-1))
                 }
 

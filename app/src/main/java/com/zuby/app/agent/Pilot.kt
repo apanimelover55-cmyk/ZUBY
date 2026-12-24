@@ -510,6 +510,7 @@ class Pilot(
     }
 
     private fun abandonCountdown() {
+        asking?.complete(false)
         asking = null
         asked = null
         countingDown = false

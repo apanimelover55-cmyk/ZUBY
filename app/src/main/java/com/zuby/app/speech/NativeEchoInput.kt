@@ -73,8 +73,13 @@ internal class NativeEchoInput private constructor(
         writer = ends[1]
         monitor = ParcelFileDescriptor.AutoCloseInputStream(ends[0])
         val fd = ends[1].fileDescriptor
-        // A provider ignoring EXTRA_AUDIO_SOURCE must never block cleanup or the microphone.
-        Os.fcntlInt(fd, OsConstants.F_SETFL, Os.fcntlInt(fd, OsConstants.F_GETFL, 0) or OsConstants.O_NONBLOCK)
+        try {
+            // A provider ignoring EXTRA_AUDIO_SOURCE must never block cleanup or the microphone.
+            Os.fcntlInt(fd, OsConstants.F_SETFL, Os.fcntlInt(fd, OsConstants.F_GETFL, 0) or OsConstants.O_NONBLOCK)
+        } catch (e: Exception) {
+            detach()
+            throw e
+        }
         intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, ends[0])
             .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
             .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, FORMAT)

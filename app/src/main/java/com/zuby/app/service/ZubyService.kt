@@ -80,6 +80,7 @@ class ZubyService : AccessibilityService() {
     private var voiceActive = false
     private var wakeListener: Listening? = null
     private var wakeTriggered = false
+    private var receiverRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val stopReceiver = object : BroadcastReceiver() {
@@ -94,7 +95,10 @@ class ZubyService : AccessibilityService() {
         payments = PaymentApps.policy(this)
         instance = this
         SessionBus.serviceConnected.value = true
-        registerReceiver(stopReceiver, IntentFilter(ACTION_STOP), Context.RECEIVER_NOT_EXPORTED)
+        if (!receiverRegistered) {
+            ContextCompat.registerReceiver(this, stopReceiver, IntentFilter(ACTION_STOP), ContextCompat.RECEIVER_NOT_EXPORTED)
+            receiverRegistered = true
+        }
         updateWakeWord()
     }
 
@@ -131,10 +135,14 @@ class ZubyService : AccessibilityService() {
         stopWakeWord()
         stopSession()
         mainHandler.removeCallbacksAndMessages(null)
-        try {
-            unregisterReceiver(stopReceiver)
-        } catch (e: IllegalArgumentException) {
-            // It was never registered.
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(stopReceiver)
+            } catch (_: IllegalArgumentException) {
+                // Already unregistered.
+            } finally {
+                receiverRegistered = false
+            }
         }
         instance = null
         SessionBus.serviceConnected.value = false
@@ -192,7 +200,8 @@ class ZubyService : AccessibilityService() {
             onNote = { note -> SessionBus.add("Wake: $note") },
         )
 
-        val listener: Listening = if (useModels) {
+        lateinit var listener: Listening
+        listener = if (useModels) {
             ModelListener(
                 context = this,
                 language = "en-IN",
@@ -204,7 +213,7 @@ class ZubyService : AccessibilityService() {
                 onNote = { note -> SessionBus.add("Wake: $note") },
                 onGiveUp = { reason ->
                     SessionBus.add("Wake word fallback ($reason)")
-                    if (wakeListener != null && !voiceActive) {
+                    if (wakeListener === listener && !voiceActive && !disabling) {
                         stopWakeWord(removeNotice = false)
                         val fallback = phoneWakeListener()
                         wakeListener = fallback
@@ -253,6 +262,9 @@ class ZubyService : AccessibilityService() {
     fun startSession(withVoice: Boolean = true): String? {
         if (withVoice && voiceActive && pilot != null) return null
         if (!withVoice && pilot != null) return null
+        if (withVoice && !hasMicPermission()) {
+            return "Allow microphone permission in Settings first"
+        }
         if (withVoice) stopWakeWord(removeNotice = false)
 
         payments = PaymentApps.policy(this)
@@ -481,7 +493,7 @@ class ZubyService : AccessibilityService() {
             onSpeechEnd = { activity.speechEnded(SystemClock.elapsedRealtime()) },
             onGiveUp = { reason ->
                 SessionBus.add("$reason, so I'm listening with the phone's recognizer instead")
-                if (scope === sessionScope) {
+                if (scope === sessionScope && voiceActive && !disabling) {
                     speech?.stop()
                     val fallback = phoneListener()
                     speech = fallback

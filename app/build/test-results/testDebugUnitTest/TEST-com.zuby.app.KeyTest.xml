@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.KeyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:22" hostname="archlinux" time="1.999">
+<testsuite name="com.zuby.app.KeyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:53:48" hostname="archlinux" time="1.762">
   <properties/>
-  <testcase name="theKeyIsSentAndARefusalSaysWhatToDo" classname="com.zuby.app.KeyTest" time="1.996"/>
-  <testcase name="keysAreToldApart" classname="com.zuby.app.KeyTest" time="0.002"/>
-  <testcase name="pastedKeysAreTidied" classname="com.zuby.app.KeyTest" time="0.001"/>
+  <testcase name="theKeyIsSentAndARefusalSaysWhatToDo" classname="com.zuby.app.KeyTest" time="1.758"/>
+  <testcase name="keysAreToldApart" classname="com.zuby.app.KeyTest" time="0.003"/>
+  <testcase name="pastedKeysAreTidied" classname="com.zuby.app.KeyTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -50,6 +50,7 @@ class SttTestActivity : AppCompatActivity() {
 
     private var mic: MicFrames? = null
     private var endpointer: com.zuby.app.stt.core.SentenceFinder? = null
+    private var playingTrack: AudioTrack? = null
     private var lastAudio: FloatArray? = null
     private var busy = false
 
@@ -195,7 +196,10 @@ class SttTestActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         cancelDownloads = true
-        mic?.close()
+        stopMic()
+        playingTrack?.let { runCatching { it.release() } }
+        playingTrack = null
+        main.removeCallbacksAndMessages(null)
         worker.execute { SttEngine.closeAll() }
         worker.shutdown()
         downloads.shutdown()
@@ -244,7 +248,7 @@ class SttTestActivity : AppCompatActivity() {
             var lastShown = -1
             try {
                 store.download(entry, cancelled = { cancelDownloads }) { done, total ->
-                    val pct = (done * 100 / total).toInt()
+                    val pct = (done * 100 / maxOf(total, 1L)).toInt()
                     if (pct != lastShown) {
                         lastShown = pct
                         main.post {
@@ -303,6 +307,8 @@ class SttTestActivity : AppCompatActivity() {
         try {
             frames.start()
         } catch (e: Exception) {
+            ep.close()
+            endpointer = null
             status.text = "Microphone: ${e.message}"
             return
         }
@@ -323,6 +329,7 @@ class SttTestActivity : AppCompatActivity() {
     private fun stopMic() {
         mic?.close()
         mic = null
+        endpointer?.close()
         endpointer = null
         renderRecord()
     }
@@ -413,6 +420,8 @@ class SttTestActivity : AppCompatActivity() {
     }
 
     private fun play(audio: FloatArray) {
+        playingTrack?.let { runCatching { it.release() } }
+        playingTrack = null
         val pcm = ShortArray(audio.size) { (audio[it].coerceIn(-1f, 1f) * 32767).toInt().toShort() }
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
@@ -421,9 +430,13 @@ class SttTestActivity : AppCompatActivity() {
             .setTransferMode(AudioTrack.MODE_STATIC)
             .setBufferSizeInBytes(pcm.size * 2)
             .build()
+        playingTrack = track
         track.write(pcm, 0, pcm.size)
         track.play()
-        main.postDelayed({ runCatching { track.release() } }, audio.size / 16L + 500)
+        main.postDelayed({
+            if (playingTrack === track) playingTrack = null
+            runCatching { track.release() }
+        }, audio.size / 16L + 500)
     }
 
     // ---- Small helpers ----

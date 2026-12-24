@@ -8,7 +8,10 @@ import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -17,9 +20,11 @@ import com.zuby.app.R
 import com.zuby.app.agent.AgentStatus
 import com.zuby.app.agent.Approval
 import com.zuby.app.agent.Phase
+import kotlin.math.hypot
 
 /**
- * The floating banner at the top of the screen while a session runs. It has three looks:
+ * The floating banner overlay while a session runs. It can be dragged anywhere within the screen
+ * bounds without blocking touches outside it or stealing focus, and has three looks:
  * - a pill that says what ZUBY is doing;
  * - an amber card that asks before a step that sends, calls, posts or deletes, with No and Send/Call/Yes;
  * - the older amber countdown pill, for people who chose the 3-second countdown instead.
@@ -33,7 +38,8 @@ class StatusOverlay(
     private enum class Look { PILL, COUNTDOWN, ASK }
 
     private val wm = context.getSystemService(WindowManager::class.java)
-    private var root: LinearLayout? = null
+    private var root: DraggableLayout? = null
+    private var layoutParams: WindowManager.LayoutParams? = null
     private lateinit var row: LinearLayout
     private lateinit var icon: ImageView
     private lateinit var label: TextView
@@ -57,6 +63,48 @@ class StatusOverlay(
         if (!oval) cornerRadius = dp(radius).toFloat()
         setColor(color(fill))
         if (stroke != null) setStroke(dp(1), color(stroke))
+    }
+
+    private data class SafeBounds(val minX: Int, val minY: Int, val maxX: Int, val maxY: Int, val width: Int)
+
+    private fun safeBounds(overlayWidth: Int, overlayHeight: Int): SafeBounds {
+        val metrics = wm.currentWindowMetrics
+        val bounds = metrics.bounds
+        val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+        )
+        val minX = insets.left
+        val minY = insets.top
+        val availWidth = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
+        val maxX = (bounds.width() - insets.right - overlayWidth).coerceAtLeast(minX)
+        val maxY = (bounds.height() - insets.bottom - overlayHeight).coerceAtLeast(minY)
+        return SafeBounds(minX, minY, maxX, maxY, availWidth)
+    }
+
+    private fun moveTo(rawX: Int, rawY: Int) {
+        val box = root ?: return
+        val params = layoutParams ?: return
+        if (!box.isAttachedToWindow) return
+        val w = if (box.width > 0) box.width else params.width
+        val h = if (box.height > 0) box.height else box.measuredHeight
+        val safe = safeBounds(w, h)
+        val newX = rawX.coerceIn(safe.minX, safe.maxX)
+        val newY = rawY.coerceIn(safe.minY, safe.maxY)
+        if (newX == params.x && newY == params.y) return
+        params.x = newX
+        params.y = newY
+        try {
+            wm.updateViewLayout(box, params)
+        } catch (_: IllegalArgumentException) {
+            // View was detached concurrently.
+        }
+    }
+
+    private fun clampToScreen() {
+        val box = root ?: return
+        val params = layoutParams ?: return
+        if (!box.isAttachedToWindow) return
+        moveTo(params.x, params.y)
     }
 
     fun show() {
@@ -95,13 +143,12 @@ class StatusOverlay(
             addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         card = buildCard()
-        val box = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(row)
-            addView(card)
-        }
+
+        val screenBounds = wm.currentWindowMetrics.bounds
+        val safe = safeBounds(0, 0)
+        val overlayWidth = minOf((screenBounds.width() * 0.92).toInt(), safe.width)
         val params = WindowManager.LayoutParams(
-            (context.resources.displayMetrics.widthPixels * 0.92).toInt(),
+            overlayWidth,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -109,11 +156,24 @@ class StatusOverlay(
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = dp(34)
+            gravity = Gravity.TOP or Gravity.START
+            val initialSafe = safeBounds(overlayWidth, 0)
+            x = (safe.minX + (safe.width - overlayWidth) / 2).coerceIn(initialSafe.minX, initialSafe.maxX)
+            y = maxOf(initialSafe.minY, dp(34)).coerceIn(initialSafe.minY, initialSafe.maxY)
         }
-        wm.addView(box, params)
+
+        val box = DraggableLayout(context, params, ::moveTo).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(row)
+            addView(card)
+        }
+        try {
+            wm.addView(box, params)
+        } catch (_: RuntimeException) {
+            return
+        }
         root = box
+        layoutParams = params
         update(AgentStatus.listening)
         updateHeard("")
     }
@@ -154,8 +214,15 @@ class StatusOverlay(
 
     fun hide() {
         keepScreenOn(false)
-        root?.let { wm.removeView(it) }
+        root?.let {
+            try {
+                wm.removeView(it)
+            } catch (_: IllegalArgumentException) {
+                // Already detached.
+            }
+        }
         root = null
+        layoutParams = null
     }
 
     fun update(status: AgentStatus) {
@@ -172,6 +239,7 @@ class StatusOverlay(
             Look.PILL -> showPill(box, status)
         }
         heard.visibility = if (look != Look.PILL || heard.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        box.post { clampToScreen() }
     }
 
     private fun showPill(box: LinearLayout, status: AgentStatus) {
@@ -231,9 +299,10 @@ class StatusOverlay(
     }
 
     fun updateHeard(text: String) {
-        if (root == null) return
+        val box = root ?: return
         heard.text = if (text.isEmpty()) "" else "\u201C$text\u201D"
         heard.visibility = if (text.isEmpty() || look != Look.PILL) View.GONE else View.VISIBLE
+        box.post { clampToScreen() }
     }
 
     private fun styleButton(view: TextView, text: String, fill: String, ink: String, stroke: String?) {
@@ -254,5 +323,84 @@ class StatusOverlay(
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
         if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+
+    /**
+     * Root layout that lets the user drag the overlay across the screen while preserving normal
+     * taps on child buttons using [ViewConfiguration.getScaledTouchSlop].
+     */
+    private class DraggableLayout(
+        context: Context,
+        private val params: WindowManager.LayoutParams,
+        private val onDrag: (x: Int, y: Int) -> Unit,
+    ) : LinearLayout(context) {
+        private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+        private var downRawX = 0f
+        private var downRawY = 0f
+        private var startX = 0
+        private var startY = 0
+        private var dragging = false
+
+        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startX = params.x
+                    startY = params.y
+                    dragging = false
+                    return false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!dragging && hypot(ev.rawX - downRawX, ev.rawY - downRawY) > touchSlop) {
+                        dragging = true
+                        return true
+                    }
+                    return dragging
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    dragging = false
+                    return false
+                }
+            }
+            return false
+        }
+
+        override fun onTouchEvent(ev: MotionEvent): Boolean {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startX = params.x
+                    startY = params.y
+                    dragging = false
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = ev.rawX - downRawX
+                    val dy = ev.rawY - downRawY
+                    if (!dragging && hypot(dx, dy) > touchSlop) {
+                        dragging = true
+                    }
+                    if (dragging) {
+                        onDrag(startX + dx.toInt(), startY + dy.toInt())
+                    }
+                    return true
+                }
+                MotionEvent.ACTION_UP -> {
+                    val wasDragging = dragging
+                    dragging = false
+                    if (!wasDragging) performClick()
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    dragging = false
+                    return true
+                }
+            }
+            return super.onTouchEvent(ev)
+        }
+
+        override fun performClick(): Boolean = super.performClick()
     }
 }

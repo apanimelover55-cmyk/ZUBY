@@ -479,8 +479,10 @@ class SettingsActivity : AppCompatActivity() {
                 render()
             }
             .setNeutralButton(if (on) "Turn off" else "Cancel") { _, _ ->
-                settings.freeBrain = false
-                render()
+                if (on) {
+                    settings.freeBrain = false
+                    render()
+                }
             }
             .setNegativeButton("Remove key") { _, _ ->
                 secrets.geminiKey = ""

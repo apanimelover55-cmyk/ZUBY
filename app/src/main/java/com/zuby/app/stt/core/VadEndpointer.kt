@@ -1,5 +1,7 @@
 package com.zuby.app.stt.core
 
+import java.io.Closeable
+
 /**
  * Finds sentences with a voice detector (Silero VAD) instead of loudness, using the usual
  * Silero rules: speech starts when the voice chance passes 0.5, and ends once it has stayed
@@ -30,6 +32,7 @@ class VadEndpointer(
     /** The voice chance of the last window, for the log and the test screen. */
     @Volatile var lastProbability = 0f
         private set
+    @Volatile private var closed = false
 
     override val speaking: Boolean get() = inSpeech
 
@@ -42,11 +45,28 @@ class VadEndpointer(
         sentenceSamples = 0
         preRoll.clear()
         sentence.clear()
-        vad.reset()
+        if (!closed) vad.reset()
+    }
+
+    @Synchronized
+    override fun close() {
+        if (closed) return
+        closed = true
+        inSpeech = false
+        preRoll.clear()
+        sentence.clear()
+        val closeable = vad as? Closeable
+        if (closeable != null) {
+            try {
+                closeable.close()
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     @Synchronized
     override fun feed(frame: FloatArray): Endpointer.Event? {
+        if (closed) return null
         if (inSpeech) {
             sentence.add(frame)
             sentenceSamples += frame.size
@@ -115,13 +135,14 @@ class VadEndpointer(
     }
 
     @Synchronized
-    override fun flush(): Endpointer.Event? = if (inSpeech) finish(cut = true) else null
+    override fun flush(): Endpointer.Event? = if (!closed && inSpeech) finish(cut = true) else null
 }
 
 /** Something that finds where sentences start and end in a stream of 20 ms frames. */
-interface SentenceFinder {
+interface SentenceFinder : Closeable {
     val speaking: Boolean
     fun feed(frame: FloatArray): Endpointer.Event?
     fun flush(): Endpointer.Event?
     fun reset()
+    override fun close() {}
 }

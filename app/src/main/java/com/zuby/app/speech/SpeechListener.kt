@@ -231,6 +231,7 @@ class SpeechListener(
     override fun stop() {
         running = false
         generation++
+        restartTask = null
         nativeInput?.close()
         nativeInput = null
         handler.removeCallbacksAndMessages(null)
@@ -241,6 +242,7 @@ class SpeechListener(
 
     private fun create() {
         generation++
+        recognizer?.cancel()
         recognizer?.destroy()
         val offline = mode == ListenMode.Mode.OFFLINE && offlineAvailable() &&
             android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
@@ -284,6 +286,7 @@ class SpeechListener(
         handler.removeCallbacks(endSentence)
         restartTask?.let { handler.removeCallbacks(it) }
         val task = Runnable {
+            restartTask = null
             if (!running) return@Runnable
             if (recreate) create()
             listen()

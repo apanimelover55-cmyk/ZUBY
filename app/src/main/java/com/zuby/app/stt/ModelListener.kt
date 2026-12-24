@@ -10,6 +10,7 @@ import com.zuby.app.stt.core.Endpointer
 import com.zuby.app.stt.core.GeminiEar
 import com.zuby.app.stt.core.LanguagePick
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -64,6 +65,7 @@ class ModelListener(
     private val endpointer = SttEngine.sentenceFinder(context)
     private var mic: MicFrames? = null
     @Volatile private var running = false
+    @Volatile private var stopped = false
     @Volatile private var ready = false
     private val partialBusy = AtomicBoolean(false)
     private val troubles = AtomicInteger(0)
@@ -71,7 +73,7 @@ class ModelListener(
     // Audio of the sentence being spoken, for words-so-far; touched only on the mic thread.
     private val soFar = ArrayList<FloatArray>()
     private var lastPartialAt = 0L
-    private var partialText = ""
+    @Volatile private var partialText = ""
 
     private var recentSpeech: String? = null
     private var recentUntil = 0L
@@ -117,7 +119,7 @@ class ModelListener(
             val finder = if (endpointer is com.zuby.app.stt.core.VadEndpointer) "voice detector" else "loudness"
             onNote("Listening with on-device models (${frames.description}, sentences found by $finder)")
         } catch (e: Exception) {
-            running = false
+            stop()
             main.post { onGiveUp("The microphone couldn't open for the models (${e.message})") }
         }
     }
@@ -148,7 +150,11 @@ class ModelListener(
             is Endpointer.Event.Sentence -> {
                 soFar.clear()
                 main.post { if (running) onSpeechEnd() }
-                worker.execute { transcribe(event.audio) }
+                try {
+                    worker.execute { transcribe(event.audio) }
+                } catch (_: RejectedExecutionException) {
+                    // Stopping while the mic thread delivered the final frame.
+                }
             }
             null -> if (endpointer.speaking) maybePartial()
         }
@@ -167,18 +173,22 @@ class ModelListener(
             f.copyInto(audio, at)
             at += f.size
         }
-        worker.execute {
-            try {
-                val entry = SttEngine.englishEntry(context) ?: return@execute
-                val text = Repeats.collapse(SttEngine.get(context, entry).transcribe(audio))
-                if (text.isNotEmpty() && text != partialText) {
-                    partialText = text
-                    main.post { if (running && endpointer.speaking && speaking == null) onPartial(text) }
+        try {
+            worker.execute {
+                try {
+                    val entry = SttEngine.englishEntry(context) ?: return@execute
+                    val text = Repeats.collapse(SttEngine.get(context, entry).transcribe(audio))
+                    if (text.isNotEmpty() && text != partialText) {
+                        partialText = text
+                        main.post { if (running && endpointer.speaking && speaking == null) onPartial(text) }
+                    }
+                } catch (_: Throwable) {
+                } finally {
+                    partialBusy.set(false)
                 }
-            } catch (_: Throwable) {
-            } finally {
-                partialBusy.set(false)
             }
+        } catch (_: RejectedExecutionException) {
+            partialBusy.set(false)
         }
     }
 
@@ -287,15 +297,21 @@ class ModelListener(
     }
 
     override fun stop() {
-        if (!running) return
+        if (stopped) return
+        stopped = true
         running = false
         mic?.close()
         mic = null
-        endpointer.reset()
+        endpointer.close()
         main.removeCallbacksAndMessages(null)
         network.shutdownNow()
         // Give the memory back once listening ends, unless handing straight off to a session.
-        if (releaseOnStop) worker.execute { SttEngine.closeAll() }
+        if (releaseOnStop) {
+            try {
+                worker.execute { SttEngine.closeAll() }
+            } catch (_: RejectedExecutionException) {
+            }
+        }
         worker.shutdown()
     }
 }

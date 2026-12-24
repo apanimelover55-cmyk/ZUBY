@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.ListenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:24" hostname="archlinux" time="8.034">
+<testsuite name="com.zuby.app.ListenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:53:50" hostname="archlinux" time="8.012">
   <properties/>
-  <testcase name="openAndSearchRunWithoutTheModel" classname="com.zuby.app.ListenTest" time="0.09"/>
-  <testcase name="repliesAreCleanedBeforeTheyAreShown" classname="com.zuby.app.ListenTest" time="0.014"/>
-  <testcase name="aQuestionAboutTheWorkMakesNoMoves" classname="com.zuby.app.ListenTest" time="0.013"/>
-  <testcase name="aTapThatDoesNothingIsNotRepeatedForever" classname="com.zuby.app.ListenTest" time="0.014"/>
-  <testcase name="aVoiceStopsTheNextTapsAtOnce" classname="com.zuby.app.ListenTest" time="0.676"/>
-  <testcase name="noiseWithNoWordsLetsTheWorkGoOn" classname="com.zuby.app.ListenTest" time="3.404"/>
-  <testcase name="earlierTasksAreShownToTheModel" classname="com.zuby.app.ListenTest" time="0.042"/>
-  <testcase name="waitHoldsTheWorkUntilGoOn" classname="com.zuby.app.ListenTest" time="3.184"/>
-  <testcase name="anOpenAndSearchThatStartedEarlyStillTakesTheQuickPath" classname="com.zuby.app.ListenTest" time="0.03"/>
-  <testcase name="noStopsTheBatchAndTheNextSentenceFixesTheTask" classname="com.zuby.app.ListenTest" time="0.566"/>
+  <testcase name="openAndSearchRunWithoutTheModel" classname="com.zuby.app.ListenTest" time="0.073"/>
+  <testcase name="repliesAreCleanedBeforeTheyAreShown" classname="com.zuby.app.ListenTest" time="0.015"/>
+  <testcase name="aQuestionAboutTheWorkMakesNoMoves" classname="com.zuby.app.ListenTest" time="0.014"/>
+  <testcase name="aTapThatDoesNothingIsNotRepeatedForever" classname="com.zuby.app.ListenTest" time="0.015"/>
+  <testcase name="aVoiceStopsTheNextTapsAtOnce" classname="com.zuby.app.ListenTest" time="0.678"/>
+  <testcase name="noiseWithNoWordsLetsTheWorkGoOn" classname="com.zuby.app.ListenTest" time="3.399"/>
+  <testcase name="earlierTasksAreShownToTheModel" classname="com.zuby.app.ListenTest" time="0.037"/>
+  <testcase name="waitHoldsTheWorkUntilGoOn" classname="com.zuby.app.ListenTest" time="3.18"/>
+  <testcase name="anOpenAndSearchThatStartedEarlyStillTakesTheQuickPath" classname="com.zuby.app.ListenTest" time="0.025"/>
+  <testcase name="noStopsTheBatchAndTheNextSentenceFixesTheTask" classname="com.zuby.app.ListenTest" time="0.576"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -21,11 +21,9 @@ interface Recognizer : Closeable {
 internal object Ort {
     val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
 
-    fun session(file: File, threads: Int): OrtSession {
-        val options = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(threads)
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-        }
-        return env.createSession(file.absolutePath, options)
+    fun session(file: File, threads: Int): OrtSession = OrtSession.SessionOptions().use { options ->
+        options.setIntraOpNumThreads(threads)
+        options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        env.createSession(file.absolutePath, options)
     }
 }

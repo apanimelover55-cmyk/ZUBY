@@ -49,6 +49,7 @@ class PhoneOnAudio(private val context: Context) {
             main.removeCallbacksAndMessages(TIMEOUT)
             runCatching { recognizer.destroy() }
             runCatching { ends[0].close() }
+            runCatching { ends[1].close() }
             done(outcome)
         }
         main.postAtTime({ finish(Outcome("", 0, "no answer in ${timeoutMs / 1000} seconds")) }, TIMEOUT, SystemClock.uptimeMillis() + timeoutMs)

@@ -57,7 +57,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var chatSend: TextView
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
-    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (!offerSpeech()) start()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

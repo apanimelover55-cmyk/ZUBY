@@ -33,14 +33,22 @@ class MicFrames(
         check(minimum > 0) { "unsupported microphone format" }
         val source = if (AcousticEchoCanceler.isAvailable()) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.VOICE_RECOGNITION
         val mic = AudioRecord(source, Endpointer.RATE, channel, format, maxOf(minimum, 6400))
-        check(mic.state == AudioRecord.STATE_INITIALIZED) { "microphone unavailable" }
+        var localEcho: AcousticEchoCanceler? = null
+        try {
+            check(mic.state == AudioRecord.STATE_INITIALIZED) { "microphone unavailable" }
+            localEcho = if (source == MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
+                runCatching { AcousticEchoCanceler.create(mic.audioSessionId)?.also { it.enabled = true } }.getOrNull()
+            } else null
+            description = if (localEcho?.enabled == true) "voice input with echo filter" else "plain microphone"
+            mic.startRecording()
+            check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "microphone is busy" }
+        } catch (e: Exception) {
+            runCatching { localEcho?.release() }
+            runCatching { mic.release() }
+            throw e
+        }
         recorder = mic
-        echo = if (source == MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
-            runCatching { AcousticEchoCanceler.create(mic.audioSessionId)?.also { it.enabled = true } }.getOrNull()
-        } else null
-        description = if (echo?.enabled == true) "voice input with echo filter" else "plain microphone"
-        mic.startRecording()
-        check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "microphone is busy" }
+        echo = localEcho
         Thread({
             val pcm = ShortArray(Endpointer.FRAME)
             try {

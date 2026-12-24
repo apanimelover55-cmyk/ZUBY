@@ -27,6 +27,7 @@ class Speaker(
     private var telugu: Locale? = null
     private var spokenIn: Locale? = null
     private val main = Handler(Looper.getMainLooper())
+    @Volatile private var closed = false
     private var ready = false
     private var pending: String? = null
     private var count = 0
@@ -35,6 +36,7 @@ class Speaker(
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         main.post {
+            if (closed) return@post
             ready = status == TextToSpeech.SUCCESS
             if (ready) {
                 val wanted = Locale.forLanguageTag(SpeechLanguage.englishVoice(language))
@@ -53,6 +55,7 @@ class Speaker(
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 main.post {
+                    if (closed) return@post
                     active++
                     onSpeaking(current)
                 }
@@ -63,21 +66,25 @@ class Speaker(
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) = finished()
 
+            override fun onError(utteranceId: String?, errorCode: Int) = finished()
+
             override fun onStop(utteranceId: String?, interrupted: Boolean) = finished()
         })
     }
 
     private fun finished() {
         main.post {
+            if (closed) return@post
             if (active > 0 && --active == 0) {
                 // The microphone can still catch the end of the sound for a moment.
-                main.postDelayed({ if (active == 0) onSpeaking(null) }, ECHO_TAIL_MS)
+                main.postDelayed({ if (!closed && active == 0) onSpeaking(null) }, ECHO_TAIL_MS)
             }
         }
     }
 
     /** Speaks [text], replacing anything still being said. */
     fun say(text: String) {
+        if (closed) return
         val clean = text.trim()
         if (clean.isEmpty()) return
         if (!ready) {
@@ -95,10 +102,15 @@ class Speaker(
     }
 
     fun quiet() {
-        if (ready) tts.stop()
+        if (!closed && ready) tts.stop()
     }
 
     fun shutdown() {
+        if (closed) return
+        closed = true
+        ready = false
+        pending = null
+        active = 0
         main.removeCallbacksAndMessages(null)
         tts.stop()
         tts.shutdown()

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.SessionActivityTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:35" hostname="archlinux" time="0.001">
+<testsuite name="com.zuby.app.SessionActivityTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:54:01" hostname="archlinux" time="0.002">
   <properties/>
-  <testcase name="speechRenewsTheHoldAndMissingEndIsBounded" classname="com.zuby.app.SessionActivityTest" time="0.001"/>
-  <testcase name="silenceAndBackgroundWorkDoNotHoldTheDisplay" classname="com.zuby.app.SessionActivityTest" time="0.0"/>
-  <testcase name="finalOnlyResultResetsIdleAndEmptyEndsCannotExtendHold" classname="com.zuby.app.SessionActivityTest" time="0.0"/>
+  <testcase name="speechRenewsTheHoldAndMissingEndIsBounded" classname="com.zuby.app.SessionActivityTest" time="0.0"/>
+  <testcase name="silenceAndBackgroundWorkDoNotHoldTheDisplay" classname="com.zuby.app.SessionActivityTest" time="0.001"/>
+  <testcase name="finalOnlyResultResetsIdleAndEmptyEndsCannotExtendHold" classname="com.zuby.app.SessionActivityTest" time="0.001"/>
   <testcase name="aNewSentenceCancelsReleaseAndNewSessionsStartIdle" classname="com.zuby.app.SessionActivityTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

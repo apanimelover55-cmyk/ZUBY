@@ -34,8 +34,8 @@ class ScreenReader(private val screen: Rect) {
         return Reading(found.toList(), nodes.toMap(), scroller)
     }
 
-    private fun visit(node: AccessibilityNodeInfo, insideControl: Boolean) {
-        if (found.size >= LIMIT || !node.isVisibleToUser) return
+    private fun visit(node: AccessibilityNodeInfo, insideControl: Boolean, depth: Int = 0) {
+        if (depth > MAX_DEPTH || found.size >= LIMIT || !node.isVisibleToUser) return
         val box = Rect()
         node.getBoundsInScreen(box)
         val onScreen = box.intersect(screen) && box.width() >= MIN_SIZE && box.height() >= MIN_SIZE
@@ -75,7 +75,7 @@ class ScreenReader(private val screen: Rect) {
 
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
-            visit(child, insideControl || listedHere)
+            visit(child, insideControl || listedHere, depth + 1)
         }
     }
 
@@ -128,6 +128,7 @@ class ScreenReader(private val screen: Rect) {
 
     companion object {
         const val LIMIT = 100
+        const val MAX_DEPTH = 40
         const val MIN_SIZE = 8
         const val MAX_NAME = 120
     }

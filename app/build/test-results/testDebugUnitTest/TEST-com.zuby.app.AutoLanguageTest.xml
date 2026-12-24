@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.zuby.app.AutoLanguageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:46:17" hostname="archlinux" time="0.328">
+<testsuite name="com.zuby.app.AutoLanguageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:53:44" hostname="archlinux" time="0.327">
   <properties/>
-  <testcase name="halfASentenceThatCantActYetDoesntAskTheAi" classname="com.zuby.app.AutoLanguageTest" time="0.322"/>
+  <testcase name="halfASentenceThatCantActYetDoesntAskTheAi" classname="com.zuby.app.AutoLanguageTest" time="0.32"/>
   <testcase name="theAiSeesHowTeluguLettersSound" classname="com.zuby.app.AutoLanguageTest" time="0.002"/>
   <testcase name="teluguWordsMoveEnglishListeningToTelugu" classname="com.zuby.app.AutoLanguageTest" time="0.002"/>
   <testcase name="aServerHiccupWithInternetStaysOnline" classname="com.zuby.app.AutoLanguageTest" time="0.0"/>
